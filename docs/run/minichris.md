@@ -1,13 +1,13 @@
 ---
 title: "On a laptop: miniChRIS"
-description: Start a complete ChRIS on your own computer with one command, using Docker. For trying ChRIS, demonstrations and testing plugins.
+description: Start a complete ChRIS on your own computer with one command, using Docker or Podman. For trying ChRIS, demonstrations and testing plugins.
 ---
 
 # On a laptop: miniChRIS
 
 miniChRIS is a complete _ChRIS_ on one computer: the server, the web interface and a few small plugins. One command starts it.
 
-**You need:** [Docker](https://docs.docker.com/get-started/get-docker/) with Compose 2.6 or later, and [git](https://git-scm.com/downloads).
+**You need:** [Docker](https://docs.docker.com/get-started/get-docker/) with Compose 2.6 or later, and [git](https://git-scm.com/downloads). Podman works in place of Docker: see [Use Podman](https://github.com/FNNDSC/miniChRIS-docker/blob/master/docs/how-to.adoc#use-podman).
 
 :::warning
 
