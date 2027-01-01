@@ -5,7 +5,7 @@ description: How to build a ChRIS plugin image that runs on more than one kind o
 
 # Images for several processors
 
-Servers use different kinds of processor, and an image built for one does not run on another. For a plugin from the [Python template](./create.md), follow the template's guide to [other architectures](https://github.com/FNNDSC/python-chrisapp-template/blob/main/docs/how-to.adoc#build-for-other-architectures). The notes below are for plugins that need more.
+Servers use different kinds of processor, and an image built for one does not run on another. For a plugin from the [Python template](./create.md), follow [Build for other architectures](./create/how-to.md#build-for-other-architectures). The notes below are for plugins that need more.
 
 ## Use Micromamba or Pixi
 

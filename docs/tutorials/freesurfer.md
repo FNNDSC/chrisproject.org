@@ -18,7 +18,7 @@ The steps below come from the plugin's own documentation. They still have to be 
 ## 1. Find a _ChRIS_ that is large enough
 
 - **Your institution's _ChRIS_.** Ask whether `pl-freesurfer` is installed. `ls /bin` also tells you.
-- **Your own computer**, if it has more than 32 GB of memory. Start [miniChRIS](../run/minichris.md) and add `pl-freesurfer` to its list of plugins. Its documentation shows [how to add a plugin](https://github.com/FNNDSC/miniChRIS-docker/blob/master/docs/how-to.adoc#add-plugins). The download is large.
+- **Your own computer**, if it has more than 32 GB of memory. Start [miniChRIS](../run/minichris.md) and add `pl-freesurfer` to its list of plugins. See [how to add a plugin](../run/minichris/how-to.md#add-plugins). The download is large.
 
 If you have 16 GB and not 32, consider [FastSurfer](https://github.com/Deep-MI/FastSurfer), a faster program for the same task. Its plugin is `pl-fastsurfer_inference`.
 

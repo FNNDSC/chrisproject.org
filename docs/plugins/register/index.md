@@ -14,7 +14,7 @@ A plugin has to be registered with a _ChRIS_ before anyone can run it there. Reg
 | You released a plugin from the template | Nothing, if the repository has the [secrets](../github_actions.md) for it. It is registered at each release. |
 | The plugin is in the public index | [Install it from the index](#from-the-index) |
 | You have your own image | [Register it from its description](#from-a-file) |
-| You run miniChRIS | Add a line to [`chrisomatic.yml`](https://github.com/FNNDSC/miniChRIS-docker/blob/master/docs/how-to.adoc#add-plugins) |
+| You run miniChRIS | Add a line to [`chrisomatic.yml`](../../run/minichris/how-to.md#add-plugins) |
 
 ## From the public index {#from-the-index}
 

@@ -66,4 +66,6 @@ chell -c "ls ~/uploads"
 
 `-c` runs one line and leaves. Put several commands in one line with `;`, and add `-e` to stop at the first error.
 
-The full reference is in the [mise repository](https://github.com/HARBOR-Medical-AI/mise/blob/main/packages/chell/docs/commands.adoc).
+## Every command
+
+[chell commands](./chell/commands.md) lists them all, with their options and examples.

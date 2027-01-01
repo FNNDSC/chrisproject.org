@@ -1,0 +1,274 @@
+---
+title: "Tutorial: your first plugin"
+sidebar_label: "Tutorial"
+description: "Build a small ChRIS plugin step by step: write it, test it, put it in a container and release it."
+custom_edit_url: https://github.com/FNNDSC/python-chrisapp-template/blob/main/docs/tutorial.adoc
+mdx:
+  format: md
+---
+
+<!-- Written by scripts/import-docs.mjs from https://github.com/FNNDSC/python-chrisapp-template/blob/main/docs/tutorial.adoc. Do not edit it here. -->
+
+# Tutorial: your first plugin
+
+In this tutorial you build a plugin called `pl-linecount`. For each text file in its input, it counts the lines that contain a given word, like `grep -c`. You then put it in a container and release it.
+
+The plugin is small so that the tutorial can focus on the steps. The steps are the same for a plugin that segments a brain.
+
+The tutorial takes about half an hour. You need git and [uv](./how-to.md#install-uv). You need Docker from step 6 onwards. Steps 1 to 5 give you a working program, and you can stop there.
+
+The commands and results in steps 2 to 6 were run and checked against the template.
+
+## 1. Create the repository {#1-create-the-repository}
+
+On GitHub, open <https://github.com/FNNDSC/python-chrisapp-template> and click **Use this template**. Name the new repository `pl-linecount`.
+
+The `pl-` prefix stands for "plugin". It is a convention among _ChRIS_ plugins and not a requirement. [Choose a name](./how-to.md#choose-a-name) explains the naming.
+
+Clone the repository:
+
+```shell
+git clone https://github.com/YOU/pl-linecount.git
+cd pl-linecount
+```
+
+## 2. Set the name, install, and run {#2-set-the-name-install-and-run}
+
+```shell
+uv run --no-project bootstrap.py --title "Count matching lines" \
+    --description "A ChRIS plugin that counts the lines of each text file that contain a word"
+uv sync --extra dev
+source .venv/bin/activate
+ruff check --fix . && ruff format .
+```
+
+These four commands do the following:
+
+1. `bootstrap.py` replaces the template's placeholder names with yours. It reads the plugin name, `pl-linecount`, from the directory name. The Python package and the command are named `linecount`. The script deletes itself when it is done.
+2. `uv sync` creates a virtual environment in `.venv/` and installs the plugin and its development tools into it.
+3. `source .venv/bin/activate` makes the environment's commands available in this shell.
+4. The `ruff` line reformats the code after the renaming. You only need this once.
+
+The plugin already works. At this point it counts words. Run it:
+
+```shell
+mkdir incoming
+printf 'hello ChRIS\nnothing here\nChRIS again, ChRIS\n' > incoming/notes.txt
+linecount --word ChRIS incoming/ outgoing/
+cat outgoing/notes.count.txt
+```
+
+The result is `count: 3`, because the word occurs three times in the file.
+
+The example plugin has more flags. `--total` adds the number of words in the file, and `--percent` adds the word's share of them:
+
+```shell
+linecount --word ChRIS --total --percent incoming/ outgoing/
+cat outgoing/notes.count.txt
+```
+
+```text
+count: 3
+total: 7
+percent: 42.86
+```
+
+The plugin also prints a line of JSON. This is a record of the run: its duration, the host, and whether it succeeded. You can ignore it during this tutorial.
+
+## 3. Change the analysis {#3-change-the-analysis}
+
+Open `linecount/linecount.py`. This file holds the whole plugin: the flags, the analysis and `main`. A comment in it marks the function to change. That function is `file_process`. It receives the path of one input file and the path of one output file.
+
+Find the two lines that compute `count` and `total`:
+
+```python
+    count: int = occurrences_count(text, options.word, options.ignoreCase)
+    total: int = words_count(text)
+```
+
+Replace them with a loop over the lines of the file. `count` becomes the number of lines that contain the word, and `total` becomes the number of lines:
+
+```python
+    lines: list[str] = text.splitlines()
+    count: int = 0
+    for line in lines:
+        found: bool = occurrences_count(line, options.word, options.ignoreCase) > 0
+        if found:
+            count += 1
+    total: int = len(lines)
+```
+
+Save the file and run the same command again:
+
+```shell
+linecount --word ChRIS --total --percent incoming/ outgoing/
+cat outgoing/notes.count.txt
+```
+
+```text
+count: 2
+total: 3
+percent: 66.67
+```
+
+Two of the three lines contain the word.
+
+You did not reinstall or rebuild anything. The command runs the code in your checkout, so every edit takes effect the next time you run it.
+
+You also did not change `run_execute`, the function below `file_process`. It calls `file_process` for every matching file in the input tree, and it rarely needs changes.
+
+## 4. Add a flag {#4-add-a-flag}
+
+`grep` has a `-v` option that counts the lines that do _not_ match. In this step you add the same option. A flag needs two things: a command-line argument, and a line in the analysis that reads its value. Both are in `linecount/linecount.py`.
+
+First add the argument. Near the top of the file, after the other `parser.add_argument` calls, add:
+
+```python
+parser.add_argument(
+    "-v", "--invert", action="store_true", help="count the lines that do not contain the word"
+)
+```
+
+The value of a flag reaches your code as `options.<name>`, so this one is `options.invert`. Use it in `file_process`. Change `if found:` to:
+
+```python
+        if found != options.invert:
+```
+
+That is all. `main` receives the parsed flags as `options` and hands the same object down to `run_execute` and `file_process`, so a new flag needs no other wiring.
+
+Run the plugin with the new flag:
+
+```shell
+linecount --invert --total --percent incoming/ outgoing/
+cat outgoing/notes.count.txt
+```
+
+```text
+count: 1
+total: 3
+percent: 33.33
+```
+
+One of the three lines does not contain the word. `linecount --help` now lists the flag as well.
+
+When the plugin runs in _ChRIS_, this flag appears as a checkbox in a web form, and your help text is its label. For that reason a flag must be a string, a number or an on/off switch, and it must have a default. [Concepts](./concepts.md) explains this in more detail.
+
+## 5. Update the tests {#5-update-the-tests}
+
+Run the tests:
+
+```shell
+pytest
+```
+
+Five tests fail. This is expected: they still test for counting words, and the plugin now counts lines.
+
+The first failure is in the docstring of `file_process`. The example in the docstring is run as a test. Its input, `"ChRIS and ChRIS"`, is a single line, so change both `2` values in that example to `1`.
+
+The other four failures are in `tests/test_linecount.py`. Each test file there has one line, which changes the expected numbers:
+
+- In `test_run_execute_mirrorsTheTree`, the file `plain.count.txt` now contains `"count: 1\n"`, and `summary.count` is `1`.
+- In `test_run_execute_reportsWhatIsAskedFor`, the report is now `"count: 1\ntotal: 1\npercent: 100.00\ntop: ChRIS 2, I 1\n"`, and the summary is `(1, 2, 50.0)`.
+- In `test_main_succeeds`, the total line is now `"2  total, in 2 file(s)"`.
+- In `test_parser_isWhatChrisAccepts`, add `"invert"` to the set of flag names.
+
+Then add a test for the new flag to the same file:
+
+```python
+def test_run_execute_invertCountsTheOtherLines(tree: tuple[Path, Path]) -> None:
+    """With invert, a line is counted when the word is absent."""
+    inputDir, outputDir = tree
+    options: Namespace = parser.parse_args(["--word", "ChRIS", "--invert"])
+    summary: RunSummary = run_execute(options, inputDir, outputDir)
+    assert (outputDir / "plain.count.txt").read_text() == "count: 0\n"
+    assert (outputDir / "sub" / "deep.count.txt").read_text() == "count: 1\n"
+    assert summary.count == 1
+```
+
+Run `pytest` again. It reports 26 passed. Commit your work:
+
+```shell
+ruff check --fix . && ruff format .
+git add -A && git commit -m "Count matching lines"
+```
+
+The `ruff` line also removes the import of `words_count` from `linecount/linecount.py`, which the new code no longer uses.
+
+You now have a working, tested program. The remaining steps package and publish it.
+
+## 6. Build the container {#6-build-the-container}
+
+The plugin's `README.md` still describes word counting. Update it first, because the README is published with the plugin.
+
+Build the image:
+
+```shell
+docker build -t localhost/you/pl-linecount .
+```
+
+Run the tests again, this time inside the image:
+
+```shell
+docker run --rm -v "$PWD/tests:/tests:ro" -w /tmp localhost/you/pl-linecount \
+    sh -c "pip install -q pytest && pytest -p no:cacheprovider /tests --pyargs linecount --doctest-modules"
+```
+
+This test is important. Until now, `import linecount` loaded the code from your checkout. In this container only the `tests/` directory is mounted, so Python can only load what was installed into the image. If a file exists on your machine but was not installed into the image, the tests pass on your machine and fail here. CI runs the same command, and it does not publish an image that fails.
+
+Now run the plugin the way _ChRIS_ runs it: as a normal user, with a read-only input directory.
+
+```shell
+rm -rf outgoing && mkdir outgoing
+docker run --rm -u "$(id -u):$(id -g)" \
+    -v "$PWD/incoming:/incoming:ro" -v "$PWD/outgoing:/outgoing:rw" \
+    localhost/you/pl-linecount linecount /incoming /outgoing
+```
+
+If the plugin works on your machine but fails in the container, see [Debug in the container with your source mounted](./how-to.md#debug-in-the-container-with-your-source-mounted). It shows how to debug inside the container without rebuilding the image after each change.
+
+## 7. Push, and let CI run {#7-push-and-let-ci-run}
+
+```shell
+git push
+```
+
+Open the **Actions** tab of the repository on GitHub. The workflow named `ci` does what you did in steps 5 and 6: it runs the tests on four versions of Python, builds the image, and runs the tests inside the image. On the `main` branch it then pushes the image to `ghcr.io/you/pl-linecount:latest`.
+
+The workflow file came with the template. You did not have to write or configure it.
+
+CI can do two more things: push the image to Docker Hub, and register each release with _ChRIS_. Both need a username and a password. The command `ci_setup` asks you for them and stores them in the repository's settings on GitHub:
+
+```shell
+ci_setup
+```
+
+Both are optional. Press Enter at a prompt to skip it. CI skips any step it has no credentials for, and the workflow still passes. [Release](./how-to.md#release) describes `ci_setup` in full.
+
+## 8. Release {#8-release}
+
+The version number is in `linecount/__init__.py`. It is `1.0.0`, which is correct for a first release. To release, create a tag with that version and push it:
+
+```shell
+git tag -a v1.0.0 -m "pl-linecount 1.0.0"
+git push origin v1.0.0
+```
+
+The tag must be `v` followed by the same version number. CI checks this and stops if the two differ.
+
+For a version tag, CI also pushes the image with the tag `:1.0.0`. If the repository has the _ChRIS_ credentials from step 7, CI registers the plugin with the public _ChRIS_ at <https://cube.chrisproject.org>.
+
+Anyone can now run your plugin without installing anything except a container runtime:
+
+```shell
+apptainer exec docker://ghcr.io/you/pl-linecount:1.0.0 linecount incoming/ outgoing/
+```
+
+After the plugin is registered, a _ChRIS_ user can add **Count matching lines** to a feed. The `--word` and `--invert` flags appear as fields in a form.
+
+## Where to go next {#where-to-go-next}
+
+- [How to](./how-to.md) has instructions for common tasks: adding a library, a data file, a program that is not Python, or a GPU.
+- [Register the plugin with a ChRIS](./how-to.md#register-the-plugin-with-a-chris) explains how to add your plugin to a _ChRIS_ other than the public one, or to the [index of plugins](https://github.com/FNNDSC/chris-plugins).
+- [Troubleshooting](./troubleshooting.md) lists error messages and their fixes.
+- [miniChRIS](../../run/minichris.md) runs a complete _ChRIS_ on your own machine, so that you can try your plugin in it.

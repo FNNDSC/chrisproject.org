@@ -72,3 +72,14 @@ Optionally, large assets such as PDFs, PPTX, ... can be hosted on NERC OpenStack
 The instructions on how to do so are found [here](./docs/internal/nerc/swift.md).
 If you don't have an account, or are too lazy to figure this out,
 [message Jennings](https://fnndscacg.slack.com/team/U0BA268UZ1S) and he will handle it for you.
+
+## Pages that come from other repositories
+
+Some pages are written from documents in other repositories, so that readers do not have to leave the site: the miniChRIS pages, the pages under "Create a plugin", the Helm upgrade notes and the list of `chell` commands. Each says so in a comment at its top. Do not edit them here. Edit the source, and then run:
+
+```shell
+pnpm run docs:import   # write the pages again
+pnpm run docs:check    # only say which pages are out of date
+```
+
+`scripts/import-docs.mjs` has the list of sources.

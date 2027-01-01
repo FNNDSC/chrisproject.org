@@ -43,7 +43,7 @@ helm repo add fnndsc https://harbor-medical-ai.github.io/charts
 If you had already added this repo earlier, run `helm repo update` to retrieve
 the latest versions of the packages. You can then run `helm search repo fnndsc` to see the charts.
 
-Chart 1.3.0 installs _ChRIS_ 6.12.0. Before you upgrade from an older chart, read the [chart's upgrade notes](https://github.com/HARBOR-Medical-AI/charts/tree/master/charts/chris#upgrading-from-12x); some settings have changed their names.
+Chart 1.3.0 installs _ChRIS_ 6.12.0. Before you upgrade from an older chart, read the [upgrade notes](./helm/upgrade.md); some settings have changed their names.
 
 To install the `chris` chart, obtain a copy of `values.yaml` and modify it to suit your needs.
 

@@ -53,7 +53,7 @@ chris plugin sync --on my-chris
 
 The second line installs plugins from the [public index](https://github.com/FNNDSC/chris-plugins). `chris status` shows what is running.
 
-The [stratus documentation](https://github.com/HARBOR-Medical-AI/mise/blob/main/docs/stratus.adoc) has the details, and describes how `stratus` builds an OpenShift cluster.
+`help` lists every command, and `help` with a name, such as `help vm`, explains one. `stratus` can also build an OpenShift cluster.
 
 :::info[Draft: not yet run from start to finish]
 

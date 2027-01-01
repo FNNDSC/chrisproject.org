@@ -9,7 +9,7 @@ The quickest way to a new plugin is the [Python template](https://github.com/FNN
 
 **You need:** a GitHub account, [Docker](https://docs.docker.com/get-started/get-docker/), [uv](https://docs.astral.sh/uv/getting-started/installation/), and some Python.
 
-This page is the short version. The template's own [tutorial](https://github.com/FNNDSC/python-chrisapp-template/blob/main/docs/tutorial.adoc) explains every step.
+This page is the short version. The [tutorial](./create/tutorial.md) explains every step.
 
 ## 1. Make your repository
 
@@ -79,7 +79,9 @@ A released version cannot be changed. If you find a mistake, fix it and release 
 - **Ask for the memory you need.** The template has a setting for it. A plugin that needs more than it asked for is stopped without much explanation.
 - **Keep patient details out of the log.** Other people may read it.
 
-The template's [how-to](https://github.com/FNNDSC/python-chrisapp-template/blob/main/docs/how-to.adoc) covers adding settings, dependencies, data files, a GPU and programs that are not written in Python.
+The [recipes](./create/how-to.md) cover adding settings, dependencies, data files, a GPU and programs that are not written in Python.
+
+If something goes wrong, look in [plugin troubleshooting](./create/troubleshooting.md). [What ChRIS does with a plugin](./create/concepts.md) explains the rules.
 
 ## Older templates
 

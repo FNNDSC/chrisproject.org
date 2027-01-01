@@ -51,7 +51,7 @@ Two more steps run if the repository has the passwords for them, stored as *secr
 
 If a secret is missing, its step is skipped and the rest still works. Repositories in the [FNNDSC organization](https://github.com/FNNDSC) have all four already.
 
-To store them, run `ci_setup` in your plugin's folder. It asks for each one and sends it only to GitHub. The [template's how-to](https://github.com/FNNDSC/python-chrisapp-template/blob/main/docs/how-to.adoc#store-the-secrets) has the details.
+To store them, run `ci_setup` in your plugin's folder. It asks for each one and sends it only to GitHub. [Store the secrets](./create/how-to.md#store-the-secrets) has the details.
 
 ## Use _ChRIS_ itself in a test
 
