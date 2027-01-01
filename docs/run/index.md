@@ -8,7 +8,6 @@ description: Which way to run ChRIS fits you. A laptop for trying it, a cloud ma
 | You want to | Use | You need |
 |---|---|---|
 | try _ChRIS_, show it, or test a plugin | [miniChRIS](./minichris.md), with Docker | A laptop |
-| do the same with Podman | [Podman](./podman/index.md) | A Linux laptop |
 | run a _ChRIS_ for a group, in the cloud | [stratus](./stratus.md) | An Oracle Cloud account |
 | run a _ChRIS_ on a cluster you already have | [Helm](./helm.md) | Kubernetes or OpenShift, and someone who knows it |
 
