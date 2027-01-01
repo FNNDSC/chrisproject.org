@@ -25,7 +25,7 @@ This page lists messages you may see, with the cause and the fix of each. If you
 
 **Cause:** Podman has no Compose of its own. It runs another program for that, and found none, or found `podman-compose`, which lacks features that miniChRIS needs.
 
-**Fix:** [Install `docker-compose`](https://docs.docker.com/compose/install/standalone/). `podman compose version` must then print `Docker Compose version`.
+**Fix:** [Install `docker-compose`](../../start/install-tools.mdx#podman). `podman compose version` must then print `Docker Compose version`.
 
 ### `miniChRIS: Podman is not listening on …` {#minichris-podman-is-not-listening-on}
 

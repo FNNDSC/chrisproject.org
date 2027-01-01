@@ -27,9 +27,9 @@ third-party repositories to create Kubernetes resources, such as services and de
 - A Kubernetes cluster
 - A [storage class](https://kubernetes.io/docs/concepts/storage/storage-classes/) which can provide
   filesystem-type volume claims
-- [`kubectl`](https://kubernetes.io/docs/reference/kubectl/) for Kubernetes, or
-  `oc` for OpenShift. Make sure you are logged in
-- Helm v3.8 or above: https://helm.sh/docs/intro/install/
+- [`kubectl`](../start/install-tools.mdx#kubectl) for Kubernetes, or
+  [`oc`](../start/install-tools.mdx#oc) for OpenShift. Make sure you are logged in
+- [Helm](../start/install-tools.mdx#helm) v3.8 or above
 - [Helmfile](#helmfile) (optional, recommended)
 
 ## Installation

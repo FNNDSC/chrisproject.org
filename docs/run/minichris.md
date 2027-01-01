@@ -7,7 +7,7 @@ description: Start a complete ChRIS on your own computer with one command, using
 
 miniChRIS is a complete _ChRIS_ on one computer: the server, the web interface and a few small plugins. One command starts it.
 
-**You need:** [Docker](https://docs.docker.com/get-started/get-docker/) with Compose 2.6 or later, and [git](https://git-scm.com/downloads). Podman works in place of Docker: see [Use Podman](./minichris/how-to.md#use-podman).
+**You need:** [Docker](../start/install-tools.mdx#docker) with Compose 2.6 or later, and [git](../start/install-tools.mdx#git). Podman works in place of Docker: see [Use Podman](./minichris/how-to.md#use-podman).
 
 :::warning
 

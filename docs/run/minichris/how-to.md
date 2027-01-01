@@ -15,7 +15,7 @@ Each section is one task, and you can read it on its own. Commands are typed in 
 
 ## Log in from a terminal {#log-in-from-a-terminal}
 
-`chell` is the command line of _ChRIS_. The `ARGUS` console shows it in the browser, and it also runs by itself on your computer. It needs [Node.js](https://nodejs.org) 20.12 or later:
+`chell` is the command line of _ChRIS_. The `ARGUS` console shows it in the browser, and it also runs by itself on your computer. It needs [Node.js](../../start/install-tools.mdx#node) 20.12 or later:
 
 ```shell
 npm install -g @fnndsc/chell
@@ -135,7 +135,7 @@ The choice is kept in the file `.env`, so later `./minichris.sh` and `./unmake.s
 
 Podman needs two things:
 
-- The program `docker-compose`, version 2.6 or later. `podman compose` runs it. [Install it](https://docs.docker.com/compose/install/standalone/), or use the one that comes with Docker. `podman-compose`, a different program, is not enough.
+- The program `docker-compose`, version 2.6 or later. `podman compose` runs it. [Install it](../../start/install-tools.mdx#podman), or use the one that comes with Docker. `podman-compose`, a different program, is not enough.
 - Its socket, through which miniChRIS starts plugins. `./minichris.sh` starts it for you on Linux. To do it yourself:
 
   ```shell

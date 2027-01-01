@@ -24,6 +24,9 @@ const ROOT = path.join(import.meta.dirname, '..');
  */
 // Addresses that have a page on this site, whichever document links to them.
 const HERE = {
+  'https://nodejs.org': 'docs/start/install-tools.mdx#node',
+  'https://cli.github.com': 'docs/start/install-tools.mdx#gh',
+  'https://docs.docker.com/compose/install/standalone/': 'docs/start/install-tools.mdx#podman',
   'https://github.com/FNNDSC/miniChRIS-docker': 'docs/run/minichris.md',
   'https://chrisproject.org/docs/run/helm': 'docs/run/helm.md',
   'https://github.com/HARBOR-Medical-AI/mise/blob/main/packages/chell/docs/plugins.adoc':

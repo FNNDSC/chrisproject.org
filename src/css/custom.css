@@ -68,3 +68,11 @@ h6 {
 [data-theme="dark"] .medium-zoom-overlay {
   background-color: rgba(15, 15, 15, 1) !important;
 }
+
+/* "How to install git", added above commands by src/remark/install-help.mjs */
+
+.install-help {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}

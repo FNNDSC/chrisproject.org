@@ -83,3 +83,7 @@ pnpm run docs:check    # only say which pages are out of date
 ```
 
 `scripts/import-docs.mjs` has the list of sources.
+
+## Help with installing programs
+
+The line "Not installed yet? How to install git" above a command is added by the build, in `src/remark/install-help.mjs`. Do not write it by hand. To add a program, add it to the list in that file, and add a section for it to `docs/start/install-tools.mdx`.

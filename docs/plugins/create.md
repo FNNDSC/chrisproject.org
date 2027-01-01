@@ -7,7 +7,7 @@ description: Make a ChRIS plugin in Python from the official template. Create th
 
 The quickest way to a new plugin is the [Python template](https://github.com/FNNDSC/python-chrisapp-template). It is a small plugin that works. You replace its one function with yours.
 
-**You need:** a GitHub account, [Docker](https://docs.docker.com/get-started/get-docker/), [uv](https://docs.astral.sh/uv/getting-started/installation/), and some Python.
+**You need:** a GitHub account, [Docker](../start/install-tools.mdx#docker), [uv](../start/install-tools.mdx#uv), and some Python.
 
 This page is the short version. The [tutorial](./create/tutorial.md) explains every step.
 

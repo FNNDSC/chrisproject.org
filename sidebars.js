@@ -8,7 +8,7 @@ const sidebars = {
       type: 'category',
       label: 'Start here',
       collapsed: false,
-      items: ['start/what-is-chris', 'start/get-access', 'start/your-data', 'start/from-chris-ui'],
+      items: ['start/what-is-chris', 'start/get-access', 'start/install-tools', 'start/your-data', 'start/from-chris-ui'],
     },
     {
       type: 'category',

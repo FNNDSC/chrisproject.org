@@ -412,7 +412,7 @@ It first shows which secrets the repository already has. It then asks for each m
 
 `ci_setup --check` shows the current state and changes nothing.
 
-`ci_setup` uses the [GitHub command-line tool, `gh`](https://cli.github.com). Install it and run `gh auth login` once before you use `ci_setup`.
+`ci_setup` uses the [GitHub command-line tool, `gh`](../../start/install-tools.mdx#gh). Install it and run `gh auth login` once before you use `ci_setup`.
 
 For Docker Hub, use an access token and not your account password. You create one on hub.docker.com, in your account settings, under personal access tokens.
 

@@ -80,7 +80,7 @@ To change the look, click the thin bar at the very top of the page to open the h
 
 ### In a terminal, with `chell` {#in-a-terminal-with-chell}
 
-`chell` is the command line that the `ARGUS` console shows. It also runs on your own computer, without a browser. It needs [Node.js](https://nodejs.org) 20.12 or later:
+`chell` is the command line that the `ARGUS` console shows. It also runs on your own computer, without a browser. It needs [Node.js](../../start/install-tools.mdx#node) 20.12 or later:
 
 ```shell
 npm install -g @fnndsc/chell

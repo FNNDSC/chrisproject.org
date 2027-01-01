@@ -10,7 +10,7 @@ description: Use stratus to build a virtual machine in Oracle Cloud and install 
 **You need:**
 
 - an Oracle Cloud account, with its credentials in `~/.oci/config` on the computer where you run `stratus`
-- [Node.js](https://nodejs.org) 20.12 or later
+- [Node.js](../start/install-tools.mdx#node) 20.12 or later
 - a domain name, if other people should reach your _ChRIS_
 
 ## Start stratus

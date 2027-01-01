@@ -3,6 +3,7 @@
 
 const lightCodeTheme = require('prism-react-renderer').themes.github;
 const darkCodeTheme = require('prism-react-renderer').themes.dracula;
+const installHelp = require('./src/remark/install-help.mjs').default;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -86,6 +87,8 @@ const config = {
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
         docs: {
+          // Adds "How to install git" above the first command on a page that needs git.
+          remarkPlugins: [installHelp],
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl: 'https://github.com/FNNDSC/chrisproject.org/tree/master',
         },

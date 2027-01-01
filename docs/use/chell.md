@@ -9,7 +9,7 @@ description: chell is the command line of ChRIS. Install it, sign in, and work w
 
 ## Install
 
-You need [Node.js](https://nodejs.org) 20.12 or later.
+You need [Node.js](../start/install-tools.mdx#node) 20.12 or later.
 
 ```shell
 npm install -g @fnndsc/chell
