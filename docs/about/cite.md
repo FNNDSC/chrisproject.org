@@ -45,7 +45,7 @@ If you write about _ChRIS_ in the care of patients, cite this study as well:
 
 These describe earlier versions of _ChRIS_:
 
-- Pienaar R, Turk A, Bernal-Rusiel J, Rannou N, Haehn D, et al. CHIPS: A Service for Collecting, Organizing, Processing, and Sharing Medical Image Data in the Cloud. *Lecture Notes in Computer Science*. 2017. [doi:10.1007/978-3-319-67186-4_3](https://doi.org/10.1007/978-3-319-67186-4_3). CHIPS was a name for _ChRIS_ at the time.
+- Pienaar R, Turk A, Bernal-Rusiel J, Rannou N, Haehn D, Grant PE, Krieger O. CHIPS: A Service for Collecting, Organizing, Processing, and Sharing Medical Image Data in the Cloud. *Lecture Notes in Computer Science*. 2017;10494:29-35. [doi:10.1007/978-3-319-67186-4_3](https://doi.org/10.1007/978-3-319-67186-4_3). CHIPS was a name for _ChRIS_ at the time.
 - Pienaar R, Rannou N, Bernal J, Hahn D, Grant PE. ChRIS: A web-based neuroimaging and informatics system for collecting, organizing, processing, visualizing and sharing of medical data. *37th Annual International Conference of the IEEE Engineering in Medicine and Biology Society*. 2015:206-209. [doi:10.1109/EMBC.2015.7318336](https://doi.org/10.1109/EMBC.2015.7318336)
 
 ## The plugins
