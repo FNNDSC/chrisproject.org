@@ -1,6 +1,6 @@
 ---
-title: "Podman"
-sidebar_position: 0
+title: "On a laptop: Podman"
+description: Start ChRIS on a Linux laptop with Podman in place of Docker.
 ---
 
 # _ChRIS_ on Podman

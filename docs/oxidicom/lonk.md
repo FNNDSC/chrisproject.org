@@ -1,4 +1,5 @@
 ---
+description: The messages oxidicom sends about the progress of a transfer.
 title: LONK
 sidebar_position: 3
 ---

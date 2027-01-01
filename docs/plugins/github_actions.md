@@ -1,3 +1,8 @@
+---
+title: GitHub Actions
+description: How a ChRIS plugin is tested, built and published automatically when you push to GitHub, and which secrets the repository needs.
+---
+
 # GitHub Actions
 
 **GitHub Actions** provides *continuous integration*, which can
@@ -27,36 +32,35 @@ The developer's workflow using CI looks like:
 
 1.  Write code.
 2.  `git push`
-3.  `git tag vX.Y.Z && git push --tags`
+3.  `git tag -a vX.Y.Z -m "pl-example X.Y.Z" && git push origin vX.Y.Z`
 
-After these human-made actions (push or created release), a chain of
-automatic steps execute to build, test, and publish your software.
+After that, automatic steps build, test and publish your software.
 Additionally, pull requests can be automatically tested too
 (however pull requests do _not_ get published until they are merged and tagged).
 
-## Repository Settings
+## What the template sets up
 
-Your GitHub repository settings should define the following secrets. For
-help, see https://docs.github.com/en/actions/reference/encrypted-secrets
+The [Python template](./create.md) has a workflow in `.github/workflows/ci.yml`. It always tests your plugin and pushes the image to the GitHub registry, `ghcr.io`. That needs no setting up.
 
-:::tip
+Two more steps run if the repository has the passwords for them, stored as *secrets*:
 
-use organization level secrets. If your repository lives under
-https://github.com/FNNDSC, there is nothing you need to do.
+| Secrets | What they allow |
+|---|---|
+| `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | Push the image to Docker Hub as well. Use an access token as the password. |
+| `CHRISPROJECT_USERNAME`, `CHRISPROJECT_PASSWORD` | Register each released version with the public _ChRIS_. The account must be an administrator there. |
 
-:::
+If a secret is missing, its step is skipped and the rest still works. Repositories in the [FNNDSC organization](https://github.com/FNNDSC) have all four already.
 
-| Secret Name             | Description                                                  |
-|-------------------------|--------------------------------------------------------------|
-| `DOCKERHUB_USERNAME`    | DockerHub username                                           |
-| `DOCKERHUB_PASSWORD`    | DockerHub password                                           |
-| `CHRISPROJECT_USERNAME` | Admin username for https://cube.chrisprojet.org/chris-admin/ | 
-| `CHRISPROJECT_PASSWORD` | Admin password for https://cube.chrisprojet.org/chris-admin/ | 
+To store them, run `ci_setup` in your plugin's folder. It asks for each one and sends it only to GitHub. The [template's how-to](https://github.com/FNNDSC/python-chrisapp-template/blob/main/docs/how-to.adoc#store-the-secrets) has the details.
 
-# Use CI
+## Use _ChRIS_ itself in a test
 
-[python-chrisapp-template](https://github.com/FNNDSC/python-chrisapp-template)
-provides the file
-[`.github/workflows/ci.yml`](https://github.com/FNNDSC/python-chrisapp-template/blob/main/.github/workflows/ci.yml)
-which defines the instructions for *Github Actions*. It is important to
-read and understand this file before using CI.
+[miniChRIS](../run/minichris.md) can run inside GitHub Actions, so you can test your plugin in a real _ChRIS_:
+
+```yaml
+- run: docker build -t localhost/me/pl-hello:0.0.1 .
+- uses: FNNDSC/miniChRIS-docker@master
+  with:
+    plugins: |
+      localhost/me/pl-hello:0.0.1
+```

@@ -1,23 +1,29 @@
 ---
-title: "Running ChRIS"
+title: Run your own ChRIS
+description: Which way to run ChRIS fits you. A laptop for trying it, a cloud machine, or a Kubernetes or OpenShift cluster for a hospital.
 ---
 
-# Running _ChRIS_
+# Run your own _ChRIS_
 
-Running _ChRIS_ is easy. We support [Podman](podman/index.md) and [Docker](./docker.md)
-via zero-config, "one-click installations" for local quickstart demos and testing.
-In production, we provide [Helm charts](./helm.md) for creating a secure instance
-of _ChRIS_ in [Kubernetes](https://kubernetes.io)
-or [OpenShift](https://www.redhat.com/en/technologies/cloud-computing/openshift).
+| You want to | Use | You need |
+|---|---|---|
+| try _ChRIS_, show it, or test a plugin | [miniChRIS](./minichris.md), with Docker | A laptop |
+| do the same with Podman | [Podman](./podman/index.md) | A Linux laptop |
+| run a _ChRIS_ for a group, in the cloud | [stratus](./stratus.md) | An Oracle Cloud account |
+| run a _ChRIS_ on a cluster you already have | [Helm](./helm.md) | Kubernetes or OpenShift, and someone who knows it |
 
-To run _ChRIS_ in development mode, see https://github.com/FNNDSC/ChRIS_ultron_backEnd
+miniChRIS is for trying and testing. Its passwords are public, so it must not hold patient data.
 
-## Provisioning
+To change the source code of the _ChRIS_ server itself, see its [repository](https://github.com/FNNDSC/ChRIS_ultron_backEnd).
 
-[`chrisomatic`](https://github.com/FNNDSC/chrisomatic) is a tool for setting up
-a deployment of _ChRIS_ with users and plugins. This is useful for demo and testing purposes.
+## Before you put patient data in it
 
-[Podman](podman/index.md) and [Docker](./docker.md) provide the configuration file
-`chrisomatic.yml` and instructions on how to run `chrisomatic`. For the most part,
-`chrisomatic.yml` should be intuitive to figure out. More in-depth documentation can
-be found in its repository: https://github.com/FNNDSC/chrisomatic
+Installing _ChRIS_ is the smaller part. Your institution will also want to know:
+
+- Who can sign in, and who removes the account when a person leaves?
+- Where are the files and the database, who can read them, and are they backed up?
+- Which plugins are allowed, and who decides?
+- Can a plugin reach the internet from where it runs?
+- Who installs updates?
+
+Talk to your information security team early.

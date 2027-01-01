@@ -1,7 +1,7 @@
 # chrisproject.org Website
 
-[![MIT License](https://img.shields.io/github/license/fnndsc/website2)](/LICENSE)
-[![CI](https://github.com/FNNDSC/website2/actions/workflows/ci.yml/badge.svg)](https://github.com/FNNDSC/website2/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/github/license/fnndsc/chrisproject.org)](/LICENSE)
+[![CI](https://github.com/FNNDSC/chrisproject.org/actions/workflows/ci.yml/badge.svg)](https://github.com/FNNDSC/chrisproject.org/actions/workflows/ci.yml)
 
 _ChRIS_ project landing page and documentation website.
 

@@ -4,6 +4,12 @@ authors: jennings
 tags: [videos]
 ---
 
+:::note[From 2023]
+
+The recordings and slides that this post links to were on a server that has been switched off. They are no longer online.
+
+:::
+
 Raghuram Banda and [Ishu Verma](https://www.redhat.com/en/authors/ishu-verma) of Red Hat
 interview Jennings about how he is using _ChRIS_ to power quantitative neuroanatomy research
 at the FNNDSC of the Boston Children's Hospital.

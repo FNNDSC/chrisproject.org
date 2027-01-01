@@ -1,5 +1,6 @@
 ---
-title: Authentik LDAP Configuration
+title: Sign-in with Authentik (LDAP)
+description: How to let people sign in to ChRIS with accounts from Authentik, over LDAP.
 ---
 
 This is a guide on how to configure Authentik and _ChRIS_ for login using LDAP.

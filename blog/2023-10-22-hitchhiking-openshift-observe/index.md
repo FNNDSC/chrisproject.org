@@ -4,6 +4,12 @@ authors: jennings
 tags: [OpenShift, NERC, observability]
 ---
 
+:::note[From 2023]
+
+This post is about servers at the New England Research Cloud, which the project no longer uses.
+
+:::
+
 OpenShift provides some observability features out-of-the-box, but which features
 are available depends on what your cluster admin has working and what you have access to.
 On the NERC, we are able to see container metrics in OpenShift Developer's built-in

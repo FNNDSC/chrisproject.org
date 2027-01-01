@@ -1,5 +1,6 @@
 ---
 title: Running CIVET on ChRIS at FNNDSC
+unlisted: true
 ---
 
 # Running CIVET on _ChRIS_ at FNNDSC

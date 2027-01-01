@@ -1,3 +1,8 @@
+---
+title: Common misconceptions
+description: Containers, images, Docker and Apptainer. What the words mean when people talk about ChRIS plugins.
+---
+
 # Common Misconceptions
 
 Some common misconceptions about terminology.

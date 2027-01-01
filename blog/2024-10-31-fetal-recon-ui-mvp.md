@@ -4,6 +4,12 @@ authors: jennings
 tags: [videos]
 ---
 
+:::note[From 2024]
+
+The recordings and slides that this post links to were on a server that has been switched off. They are no longer online.
+
+:::
+
 Demo of the "fetal MRI reconstruction web user interface" proof-of-concept.
 
 <video controls style={{width: "100%"}}>

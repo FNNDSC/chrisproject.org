@@ -1,4 +1,5 @@
 ---
+description: The environment variables that configure oxidicom.
 title: Deployment
 sidebar_position: 2
 ---

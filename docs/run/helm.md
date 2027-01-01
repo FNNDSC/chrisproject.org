@@ -1,11 +1,11 @@
 ---
-title: "Helm (Kubernetes)"
-sidebar_position: 2
+title: "On a cluster: Helm"
+description: Install ChRIS on Kubernetes or OpenShift with its Helm chart, and the settings that usually have to change.
 ---
 
-# ChRIS in Production using Helm
+# On a cluster: Helm
 
-In production, _ChRIS_ should be deployed on [Kubernetes](https://kubernetes.io)
+This page is for people who run Kubernetes. _ChRIS_ has a chart for installing it on [Kubernetes](https://kubernetes.io)
 or [OpenShift](https://www.redhat.com/en/technologies/cloud-computing/openshift)
 using [Helm](https://helm.sh/).
 
@@ -37,11 +37,13 @@ third-party repositories to create Kubernetes resources, such as services and de
 Once Helm has been set up correctly, add the repo as follows:
 
 ```shell
-helm repo add fnndsc https://fnndsc.github.io/charts
+helm repo add fnndsc https://harbor-medical-ai.github.io/charts
 ```
 
 If you had already added this repo earlier, run `helm repo update` to retrieve
 the latest versions of the packages. You can then run `helm search repo fnndsc` to see the charts.
+
+Chart 1.3.0 installs _ChRIS_ 6.12.0. Before you upgrade from an older chart, read the [chart's upgrade notes](https://github.com/HARBOR-Medical-AI/charts/tree/master/charts/chris#upgrading-from-12x); some settings have changed their names.
 
 To install the `chris` chart, obtain a copy of `values.yaml` and modify it to suit your needs.
 
@@ -98,9 +100,8 @@ cube:
 pfcon:
   nodeSelector: &NODE_SELECTOR
     kubernetes.io/hostname: worker-1
-  pman:
-    extraEnv:
-      NODE_SELECTOR: 'kubernetes.io/hostname=worker-1'
+  jobs:
+    nodeSelector: *NODE_SELECTOR
 
 pfdcm:
   nodeSelector: *NODE_SELECTOR
@@ -131,7 +132,7 @@ cube:
 
     # for extra security...
     DJANGO_CORS_ALLOW_ALL_ORIGINS: "false"
-    DJANGO_CORS_ALLOWED_ORIGINS: "https://chrisui.example.org"
+    DJANGO_CORS_ALLOWED_ORIGINS: "https://chris.example.org"
 
     # other configs...
     CUBE_CELERY_POLL_INTERVAL: "5.0"
@@ -160,12 +161,12 @@ postgresSecret:
 
 We strongly recommend using [Helmfile](https://helmfile.readthedocs.io) instead of using Helm directly.
 
-Here is an example of a `helmfile.yaml` for installing both `fnndsc/chris` (backend) and `fnndsc/chris-ui` (frontend):
+Here is an example of a `helmfile.yaml`:
 
 ```yaml
 repositories:
   - name: fnndsc
-    url: https://fnndsc.github.io/charts
+    url: https://harbor-medical-ai.github.io/charts
 
 helmDefaults:
   createNamespace: false  # necessary on OpenShift
@@ -175,26 +176,15 @@ releases:
   - name: chris
     namespace: chris
     chart: fnndsc/chris
-    version: "1.0.2"
+    version: "1.3.0"
     values:
       - ./chris-values.yaml
-      - cube:
-          secrets:
-            AUTH_LDAP_BIND_PASSWORD: {{ fetchSecretValue "ref+k8s://v1/Secret/chris/ldapservice/bind-password" | quote }}
-  - name: chris-ui
-    namespace: chris
-    chart: fnndsc/chris-ui
-    version: "1.0.0"
-    values:
-      - ./chris-ui-values.yaml
 ```
-
-Refer to our production manifests in our [FNNDSC/NERC GitHub repository](https://github.com/FNNDSC/NERC/blob/master/blt/helmfile.d/02-chris.yaml) for up-to-date examples.
 
 ### Use NodePort
 
 If Kubelet is running on your host (whether your host is part of the cluster, or you're running
-Kubernetes on your host for locatl development using something like [KinD](https://kind.sigs.k8s.io/))
+Kubernetes on your host for local development using something like [KinD](https://kind.sigs.k8s.io/))
 you can configure `chris` to use `NodePort` as a convenient ingress solution.
 
 ```shell
@@ -207,5 +197,6 @@ helm upgrade --install --create-namespace --namespace chris chris fnndsc/chris \
 ## Next Steps
 
 - Configure **backups** for your PostgreSQL database.
-- Install [_ChRIS\_ui_](./chris_ui.md), the _ChRIS_ user interface.
+- Add the web interface. The chart installs the _ChRIS_ server only. ARGUS and the sign-in page come from [mise](https://github.com/HARBOR-Medical-AI/mise).
+- [Register plugins](../plugins/register/index.md).
 - Consider setting up [Authentik](/docs/admin/authentik-ldap.md) for a better user and group management experience.

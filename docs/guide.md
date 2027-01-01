@@ -1,18 +1,26 @@
 ---
-sidebar_position: 1
+title: Contributor's guide
+description: How ChRIS is built, which repository holds which part, and how to contribute.
 ---
 
-# Contributor's Guide
+# Contributor's guide
 
-Reading this page provides background knowledge and will point you in the right direction
-for getting started on hacking at _ChRIS_'s codebases.
+This page is for people who want to change _ChRIS_ itself. To add a program to it, you need a [plugin](./plugins/index.mdx) instead.
 
+## Which repository
 
-:::danger
+| Part | Repository |
+|---|---|
+| The _ChRIS_ server (CUBE) | [FNNDSC/ChRIS_ultron_backEnd](https://github.com/FNNDSC/ChRIS_ultron_backEnd) |
+| The service that runs plugins | [FNNDSC/pfcon](https://github.com/FNNDSC/pfcon) |
+| ARGUS, chell, the sign-in page and stratus | [HARBOR-Medical-AI/mise](https://github.com/HARBOR-Medical-AI/mise) |
+| miniChRIS | [FNNDSC/miniChRIS-docker](https://github.com/FNNDSC/miniChRIS-docker) |
+| The Helm charts | [HARBOR-Medical-AI/charts](https://github.com/HARBOR-Medical-AI/charts) |
+| The index of plugins and pipelines | [FNNDSC/chris-plugins](https://github.com/FNNDSC/chris-plugins) |
+| The plugin template | [FNNDSC/python-chrisapp-template](https://github.com/FNNDSC/python-chrisapp-template) |
+| This website | [FNNDSC/chrisproject.org](https://github.com/FNNDSC/chrisproject.org) |
 
-Page is WIP.
-
-:::
+Start with an issue in the repository that holds the part you want to change, and say what you plan to do. Then open a pull request.
 
 ## Architecture
 
@@ -20,7 +28,7 @@ _ChRIS_ is a distributed, "hybrid cloud" application. Two figures describe it. T
 
 ### ChRIS as a machine
 
-The stack a shell runs on is the plainest way to hold the layers in mind, and _ChRIS_ has two ways in that both end at the same server. On the left, the [_mise_](https://github.com/FNNDSC/mise) stack on a bastion: a door (`porter`), a session (`calypso`), a shell (`brasa`), a virtual filesystem (`fond`) and the `chris` backend that mounts _CUBE_ as a tree, with ARGUS as the desktop and `chell` as the terminal. On the right, the original [_ChRIS\_ui_](https://github.com/FNNDSC/ChRIS_ui): one browser application that speaks the _CUBE_ REST API through `chrisapi` and needs nothing else. Below the network line is the server's machine: _CUBE_ and its services, the compute resources it schedules onto, the OpenShift cluster, and the substrate the cluster stands on. A hospital's PACS is another machine across another network, reached only through _CUBE_'s own gateway.
+The stack a shell runs on is the plainest way to hold the layers in mind, and _ChRIS_ has two ways in that both end at the same server. On the left, the [_mise_](https://github.com/HARBOR-Medical-AI/mise) stack on a bastion: a door (`porter`), a session (`calypso`), a shell (`brasa`), a virtual filesystem (`fond`) and the `chris` backend that mounts _CUBE_ as a tree, with ARGUS as the desktop and `chell` as the terminal. On the right, the original [_ChRIS\_ui_](https://github.com/FNNDSC/ChRIS_ui): one browser application that speaks the _CUBE_ REST API through `chrisapi` and needs nothing else. Below the network line is the server's machine: _CUBE_ and its services, the compute resources it schedules onto, the OpenShift cluster, and the substrate the cluster stands on. A hospital's PACS is another machine across another network, reached only through _CUBE_'s own gateway.
 
 ![ChRIS as a machine: a layered figure. Rows are layers; surfaces attach from above over a wire; the bastion's box ends at the network line and the server's machine is below it](/img/figures/chris-as-a-machine.png)
 
@@ -33,8 +41,3 @@ A compute resource is a separate [_pfcon_](https://github.com/FNNDSC/pfcon) serv
 ![CUBE and what it stands on: a block figure. The CUBE deployment in the centre, the callers and the PACS at the left, two compute resources at the right, and the OpenShift cluster on its substrate as the floor](/img/figures/cube-and-what-it-stands-on.png)
 
 Both figures are rendered from the HTML beside them in `static/img/figures/`; edit the HTML and re-render rather than editing the PNG.
-
-## Values and Goals
-
-...
-

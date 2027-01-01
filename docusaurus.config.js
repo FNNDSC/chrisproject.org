@@ -7,7 +7,7 @@ const darkCodeTheme = require('prism-react-renderer').themes.dracula;
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'ChRIS Project',
-  tagline: 'ChRIS is an open-source, fully containerized system bridging medical research and the cloud.',
+  tagline: 'Run medical image analysis software from your browser, and keep a record of every step.',
   favicon: 'img/favicon.ico',
 
   // Set the production url of your site here
@@ -51,6 +51,33 @@ const config = {
         blogTitle: 'Meeting Minutes'
       },
     ],
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        // Pages that moved. A new address goes here in the same change that moves the page.
+        redirects: [
+          {from: '/docs/architecture', to: '/docs/guide'},
+          {from: '/docs/run/docker', to: '/docs/run/minichris'},
+          {from: '/docs/run/chris_ui', to: '/docs/archive/chris_ui'},
+          {from: '/docs/workshops', to: '/docs/archive/workshops'},
+          {from: '/docs/tutorials/convert_python_app', to: '/docs/plugins/convert_python_app'},
+          {from: '/docs/tutorials/upload_plugin', to: '/docs/plugins/register'},
+          {from: '/docs/tutorials/api', to: '/docs/plugins/api'},
+          {from: '/docs/tutorials/dicom_deidentification', to: '/docs/tutorials/deidentify'},
+          {from: '/docs/tutorials/store_integration', to: '/docs/archive/store_integration'},
+          {from: '/docs/tutorials/infantfs', to: '/docs/archive/infantfs'},
+        ],
+        createRedirects(path) {
+          for (const section of ['chrs', 'visual_dataset', 'internal']) {
+            const moved = `/docs/archive/${section}`;
+            if (path === moved || path.startsWith(`${moved}/`)) {
+              return [path.replace('/docs/archive/', '/docs/')];
+            }
+          }
+          return undefined;
+        },
+      },
+    ],
   ],
 
   presets: [
@@ -60,11 +87,14 @@ const config = {
       ({
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
-          editUrl: 'https://github.com/FNNDSC/website2/tree/master',
+          editUrl: 'https://github.com/FNNDSC/chrisproject.org/tree/master',
         },
         blog: {
           showReadingTime: true,
-          editUrl: 'https://github.com/FNNDSC/website2/tree/master',
+          editUrl: 'https://github.com/FNNDSC/chrisproject.org/tree/master',
+        },
+        sitemap: {
+          ignorePatterns: ['/meeting_minutes/**', '/meeting_minutes'],
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
@@ -76,9 +106,8 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
-      metadata: [{name: 'keywords', content: 'neuroimaging, open science, open source, containers, kubernetes'}],
-      // Replace with your project's social card
-      // image: 'img/docusaurus-social-card.jpg',
+      metadata: [{name: 'keywords', content: 'medical imaging, neuroimaging, DICOM, open source, reproducible research, containers'}],
+      image: 'img/social-card.png',
       navbar: {
         title: 'ChRIS Project',
         logo: {
@@ -92,10 +121,14 @@ const config = {
             position: 'left',
             label: 'Documentation',
           },
+          {to: '/docs/tutorials', label: 'Tutorials', position: 'left'},
+          {to: '/docs/use/catalog', label: 'Plugins', position: 'left'},
           {to: '/blog', label: 'Blog', position: 'left'},
-          {to: '/blog/tags/fnndsc-workshop', label: 'Workshops', position: 'left'},
-          // meeting minutes blog not shown
-          // {to: '/meeting_minutes', label: 'Meeting Minutes', position: 'left'},
+          {
+            href: 'https://porter.chrisproject.org',
+            label: 'Sign in',
+            position: 'right',
+          },
           {
             href: 'https://github.com/FNNDSC',
             label: 'GitHub',
@@ -106,32 +139,16 @@ const config = {
       footer: {
         style: 'dark',
         links: [
-          // {
-          //   title: 'Docs',
-          //   items: [
-          //     {
-          //       label: 'Introduction',
-          //       to: '/docs/intro',
-          //     },
-          //   ],
-          // },
-          // {
-          //   title: 'Community',
-          //   items: [
-          //     {
-          //       label: 'Stack Overflow',
-          //       href: 'https://stackoverflow.com/questions/tagged/docusaurus',
-          //     },
-          //     {
-          //       label: 'Discord',
-          //       href: 'https://discordapp.com/invite/docusaurus',
-          //     },
-          //     {
-          //       label: 'Twitter',
-          //       href: 'https://twitter.com/docusaurus',
-          //     },
-          //   ],
-          // },
+          {
+            title: 'Documentation',
+            items: [
+              {label: 'What ChRIS is', to: '/docs/start/what-is-chris'},
+              {label: 'Use ChRIS', to: '/docs/use'},
+              {label: 'Make a plugin', to: '/docs/plugins'},
+              {label: 'Run your own ChRIS', to: '/docs/run'},
+              {label: 'Cite ChRIS', to: '/docs/about/cite'},
+            ],
+          },
           {
             title: 'Organizations',
             items: [
@@ -144,13 +161,13 @@ const config = {
                 to: 'https://www.childrenshospital.org/research'
               },
               {
-                label: 'New England Research Cloud (NERC)',
-                to: 'https://nerc.mghpcc.org/'
-              },
-              {
                 label: 'Red Hat',
                 to: 'https://redhat.com'
-              }
+              },
+              {
+                label: 'Boston University',
+                to: 'https://www.bu.edu/rhcollab/'
+              },
             ]
           },
           {
@@ -161,13 +178,10 @@ const config = {
                 to: 'https://matrix.to/#/#chris:fedora.im'
               },
               {
-                label: 'Github',
+                label: 'GitHub',
                 to: 'https://github.com/FNNDSC'
               },
-              {
-                label: 'Email (dev@babyMRI.org)',
-                to: 'email:dev@babyMRI.org'
-              },
+              {label: 'Get help', to: '/docs/about/help'},
             ]
           }
         ],

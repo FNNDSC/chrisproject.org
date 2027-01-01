@@ -1,4 +1,5 @@
 ---
+description: How a web page follows the progress of a DICOM transfer over a WebSocket.
 title: LONK-WS
 sidebar_position: 4
 ---

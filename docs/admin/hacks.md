@@ -1,7 +1,11 @@
-# Hacks
+---
+title: Workarounds
+description: Workarounds for ChRIS administrators. Acting as another user to find a fault, and raising a plugin's memory limit.
+---
 
-Here are some useful hacks for dealing with common _ChRIS_ problems.
-These violate best practices. You didn't hear it from me!
+# Workarounds
+
+These are for administrators. They go around the normal way of doing things, so use them only when that does not work.
 
 ## Impersonating a User
 
@@ -23,16 +27,13 @@ Token.objects.get_or_create(user=user)
 The console will print out a token which you can copy-paste and use to
 authenticate with [_CUBE_](/docs/glossary#CUBE).
 
-Furthermore, you can edit the cookies in _ChRIS\_ui_ to impersonate the user.
-Open devtools (press <kbd>F12</kbd>). There are two cookies to edit:
+You can see everything that the user can see. Ask for their permission first, and remove the token when you have finished:
 
-- Edit the key and value of `{username}_token`
-- Edit the value for `username`
+```python
+Token.objects.filter(user=user).delete()
+```
 
-![Screenshot of editing the cookies in Firefox](screenshot_editing_cookies.png)
-
-After editing the cookies, refresh the page (press <kbd>F5</kbd>). You should
-now be logged in as the target user.
+This also signs the user out wherever they used that token.
 
 ## Modifying Read-Only Plugin Properties
 

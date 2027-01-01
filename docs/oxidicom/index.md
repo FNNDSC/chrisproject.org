@@ -1,4 +1,5 @@
 ---
+description: oxidicom receives DICOM images from a hospital archive and stores them in ChRIS.
 title: Oxidicom
 ---
 

@@ -4,6 +4,12 @@ authors: jennings
 tags: [OpenShift, announcements, DICOM]
 ---
 
+:::note[From 2024]
+
+This post is about servers at the New England Research Cloud, which the project no longer uses.
+
+:::
+
 _ChRIS_ is now available on the [NERC](https://nerc.mghpcc.org/)
 at https://app1.chrisproject.org. This deployment is a milestone
 comprising many improvements to _ChRIS_ made in 2023.
