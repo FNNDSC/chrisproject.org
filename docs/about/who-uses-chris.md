@@ -5,7 +5,7 @@ description: Where ChRIS has been used. A published clinical study of leg-length
 
 # Who uses _ChRIS_
 
-_ChRIS_ began at the [Fetal-Neonatal Neuroimaging and Developmental Science Center](https://fnndsc.org) (FNNDSC) at Boston Children's Hospital. It is developed together with Red Hat and Boston University.
+_ChRIS_ began at the [Fetal-Neonatal Neuroimaging and Developmental Science Center](https://fnndsc.org) (FNNDSC) at Boston Children's Hospital. It is developed together with Red Hat and Boston University. [Read the story of _ChRIS_](./history.mdx).
 
 ## Measuring leg length, in live clinical use
 
