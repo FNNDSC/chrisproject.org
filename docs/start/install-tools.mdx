@@ -11,7 +11,7 @@ Some pages ask you to type commands in a terminal. This page shows how to instal
 
 Choose your system once, in any of the boxes below. The others follow.
 
-On Ubuntu and Debian, run `sudo apt update` first. On Android, [set up Termux](#android) first. On macOS, [install Homebrew](#homebrew) first. On Windows, [install Ubuntu](#windows) first.
+On Ubuntu and Debian, run `sudo apt update` first. On Android, [choose and set up a terminal](#android) first. On macOS, [install Homebrew](#homebrew) first. On Windows, [install Ubuntu](#windows) first.
 
 ## Node.js, with npm and npx {#node}
 
@@ -40,6 +40,16 @@ The first line adds the package source of NodeSource. The `nodejs` package of Ub
 ```shell
 pkg install nodejs-lts
 ```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install nodejs
+```
+
+The first line adds the package source of NodeSource. The `nodejs` package of Debian itself leaves out `npm`.
 
 </TabItem>
 <TabItem value="macos" label="macOS">
@@ -85,6 +95,13 @@ termux-fix-shebang "$(readlink -f "$(command -v chell)")"
 ```
 
 </TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo npm install -g @fnndsc/chell
+```
+
+</TabItem>
 <TabItem value="macos" label="macOS">
 
 ```shell
@@ -119,6 +136,13 @@ sudo apt install git
 
 ```shell
 pkg install git
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install git
 ```
 
 </TabItem>
@@ -167,7 +191,22 @@ This is Docker's own install script. For a server, follow Docker's guide for [Ub
 
 Docker does not run in Termux: it needs parts of Linux that Android keeps to itself. Run it on a computer, and reach that computer from your phone with [`ssh`](#ssh). [Reach it from another computer](../run/minichris/how-to.md#reach-it-from-another-computer) shows how for miniChRIS.
 
-[Android's own Terminal app](#android) is a complete Debian, so the Debian steps may work there. We have not tried it.
+On Android 17 or later, Docker does run in [Android's own Terminal app](#android-terminal).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+First give the app more memory: in its settings, set **Memory size** to about 4 GB. What it has at first, about 1 GB, is too little for Docker. If you need more space, use **Disk resize** there. Then:
+
+```shell
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo usermod -aG docker $USER
+```
+
+Close the Terminal app and open it again, so that you can use `docker` without `sudo`.
+
+An image must be made for ARM processors to run on a phone. Many plugins are made only for Intel and AMD: see [Images for several processors](../plugins/multiarch.md).
 
 </TabItem>
 <TabItem value="macos" label="macOS">
@@ -213,7 +252,16 @@ sudo apt install podman docker-compose
 </TabItem>
 <TabItem value="android" label="Android (Termux)">
 
-Podman does not run in Termux, for the same reason as [Docker](#docker).
+Podman does not run in Termux, for the same reason as [Docker](#docker). Use [Android's own Terminal app](#android-terminal).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+Give the app more memory first, as for [Docker](#docker). Then:
+
+```shell
+sudo apt install podman docker-compose
+```
 
 </TabItem>
 <TabItem value="macos" label="macOS">
@@ -257,6 +305,15 @@ pkg install uv
 ```
 
 </TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Then open a new terminal.
+
+</TabItem>
 <TabItem value="macos" label="macOS">
 
 ```shell
@@ -291,6 +348,13 @@ sudo apt install python3 python3-pip python3-venv
 
 ```shell
 pkg install python
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install python3 python3-pip python3-venv
 ```
 
 </TabItem>
@@ -331,6 +395,13 @@ pkg install curl
 ```
 
 </TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install curl
+```
+
+</TabItem>
 <TabItem value="macos" label="macOS">
 
 macOS comes with `curl`.
@@ -361,6 +432,13 @@ sudo apt install jq
 
 ```shell
 pkg install jq
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install jq
 ```
 
 </TabItem>
@@ -396,6 +474,13 @@ sudo apt install gh
 
 ```shell
 pkg install gh
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install gh
 ```
 
 </TabItem>
@@ -436,6 +521,13 @@ pkg install openssh
 ```
 
 </TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install openssh-client
+```
+
+</TabItem>
 <TabItem value="macos" label="macOS">
 
 macOS comes with `ssh`.
@@ -467,6 +559,14 @@ sudo install kubectl /usr/local/bin/
 
 ```shell
 pkg install kubectl
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -LO "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/$(dpkg --print-architecture)/kubectl"
+sudo install kubectl /usr/local/bin/
 ```
 
 </TabItem>
@@ -506,7 +606,16 @@ sudo install oc /usr/local/bin/
 </TabItem>
 <TabItem value="android" label="Android (Termux)">
 
-Termux does not have `oc`. Use [Android's own Terminal app](#android), or a computer that you reach with [`ssh`](#ssh).
+Termux does not have `oc`. Use [Android's own Terminal app](#android-terminal), or a computer that you reach with [`ssh`](#ssh).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -LO https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux-arm64.tar.gz
+tar xzf openshift-client-linux-arm64.tar.gz oc
+sudo install oc /usr/local/bin/
+```
 
 </TabItem>
 <TabItem value="macos" label="macOS">
@@ -546,6 +655,13 @@ pkg install helm
 ```
 
 </TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+```
+
+</TabItem>
 <TabItem value="macos" label="macOS">
 
 ```shell
@@ -582,7 +698,16 @@ sudo install helmfile /usr/local/bin/
 </TabItem>
 <TabItem value="android" label="Android (Termux)">
 
-Termux does not have Helmfile. Use [Android's own Terminal app](#android), or a computer that you reach with [`ssh`](#ssh).
+Termux does not have Helmfile. Use [Android's own Terminal app](#android-terminal), or a computer that you reach with [`ssh`](#ssh).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+VERSION=$(curl -s https://api.github.com/repos/helmfile/helmfile/releases/latest | jq -r .tag_name)
+curl -L https://github.com/helmfile/helmfile/releases/download/$VERSION/helmfile_${VERSION#v}_linux_arm64.tar.gz | tar xz helmfile
+sudo install helmfile /usr/local/bin/
+```
 
 </TabItem>
 <TabItem value="macos" label="macOS">
@@ -617,12 +742,29 @@ sudo add-apt-repository ppa:apptainer/ppa
 sudo apt install apptainer
 ```
 
-Debian has no package for it that installs on Debian 13. [Apptainer's guide](https://apptainer.org/docs/admin/main/installation.html) describes how to build it.
+On Debian 13, with [`curl`](#curl) and [`jq`](#jq) installed:
+
+```shell
+V=$(curl -s https://api.github.com/repos/apptainer/apptainer/releases/latest | jq -r .tag_name)
+curl -fLo apptainer.deb "https://github.com/apptainer/apptainer/releases/download/$V/apptainer_${V#v}-trixie+_$(dpkg --print-architecture).deb"
+sudo apt install ./apptainer.deb
+```
 
 </TabItem>
 <TabItem value="android" label="Android (Termux)">
 
-Apptainer does not run in Termux, for the same reason as [Docker](#docker).
+Apptainer does not run in Termux, for the same reason as [Docker](#docker). Use [Android's own Terminal app](#android-terminal).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+Install [`curl`](#curl) and [`jq`](#jq) first.
+
+```shell
+V=$(curl -s https://api.github.com/repos/apptainer/apptainer/releases/latest | jq -r .tag_name)
+curl -fLo apptainer.deb "https://github.com/apptainer/apptainer/releases/download/$V/apptainer_${V#v}-trixie+_$(dpkg --print-architecture).deb"
+sudo apt install ./apptainer.deb
+```
 
 </TabItem>
 <TabItem value="macos" label="macOS">
@@ -636,9 +778,15 @@ Check it: `apptainer --version`
 
 ## Android {#android}
 
-### Termux {#termux}
+There are two terminals for Android, and each has its own box on this page:
 
-Termux is a terminal app that works on most phones and tablets. It is a good way to use [`chell`](#chell) with a _ChRIS_ that runs somewhere else.
+| | Termux | Terminal |
+|---|---|---|
+| What it is | an app with its own collection of programs | Android's own app: a complete Debian Linux, in a virtual machine |
+| Runs on | most phones and tablets | phones that support it, such as Google Pixels, with Android 17 or later |
+| Good for | [`chell`](#chell), `git`, `uv`, `kubectl` | all of that, and [Docker](#docker) |
+
+### Termux {#termux}
 
 1. Install Termux from [F-Droid](https://f-droid.org/packages/com.termux/) or [GitHub](https://github.com/termux/termux-app/releases). Its authors advise against the one on Google Play.
 2. Open it and bring it up to date. Do this before you install anything: with old parts left behind, new programs may not start.
@@ -652,13 +800,21 @@ Termux is a terminal app that works on most phones and tablets. It is a good way
 
 ### Android's own Terminal app {#android-terminal}
 
-Some phones with a recent Android, mainly Google Pixels, can run a complete Debian in an app called Terminal.
-
 1. In **Settings**, open **About phone** and tap **Build number** seven times. This turns on the developer options.
-2. Open **System**, then **Developer options**, and turn on **Linux development environment**. If it is not there, your phone does not have it: use Termux.
-3. Open the **Terminal** app. It downloads Debian the first time, more than 500 MB.
+2. Open **System**, then **Developer options**, and turn on **Linux development environment**. If it is not there, your phone does not support it: use Termux.
+3. Open the **Terminal** app. The first time, it downloads Debian, about 600 MB.
+4. Bring it up to date:
 
-Then follow the **Ubuntu / Debian** steps on this page.
+   ```shell
+   sudo apt update
+   sudo apt upgrade
+   ```
+
+**To open a web page that runs in it**, such as `http://localhost:4180`, use the browser of the phone. Android asks the first time whether Terminal may open the port: press **Accept**. You can change this later in the app's settings, under **Port control**.
+
+**To keep your work safe**, copy it somewhere else, for example to GitHub. Turning **Linux development environment** off, or clearing the app's data, deletes everything in it.
+
+We have tried the steps on this page on Debian 13, which is what the app runs, but on a computer and not on a phone.
 
 ## macOS: Homebrew {#homebrew}
 
