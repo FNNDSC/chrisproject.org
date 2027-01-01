@@ -25,8 +25,6 @@ In the top bar click "Identity", then slightly below choose the tab "Application
 
 Click "Create Application Credential". Be sure to specify an expiration date to sometime far in the future.
 
-![Screenshot after creating application credential](created_application_credential.png)
-
 Choose the option "Download openrc file".
 
 Suppose you saved the file as `app-cred-example-openrc.sh`. In a terminal, run `source app-cred-example-openrc.sh`.

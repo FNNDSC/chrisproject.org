@@ -20,8 +20,6 @@ Data are imported into _ChRIS_ in _feeds._
 4. Specify which path to pull as the `--path` parameter.
 5. Keep clicking "Next" until the feed is created.
 
-![Screenshot of creating a feed in _ChRIS_](./select_data.png)
-
 The path you choose _must_ be a directory containing exactly one _NIFTI_ file called `*_T1w.nii`.
 Any unrelated files (such as `*.json`, `*._T2w.nii`) will also be uploaded to _ChRIS_ but ignored by the pipeline.
 
@@ -42,8 +40,6 @@ Carefully review the pipeline's options before you run it. Make sure that each s
 ![Screenshot of pipeline configuration](./select_pipeline.png)
 
 Once the pipeline is running, you can see each of its steps and their statuses. You can see that the pipeline selects the `*_T1w.nii` file, renames it to `*_t1.nii`, then converts it to MINC.
-
-![Screenshot of the pipeline as its running](./running.png)
 
 ### 4. Wait a couple hours
 
