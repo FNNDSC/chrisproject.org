@@ -1,0 +1,133 @@
+---
+title: How the parts changed
+description: The architecture of ChRIS from 2009 to today. What each part did, what replaced it, and the ideas that stayed.
+---
+
+# How the parts changed
+
+This page is for readers who like to see inside. It is a companion to [the story of _ChRIS_](./history.mdx): the same years, told by the machinery.
+
+_ChRIS_ has been built three times from nothing, and then given a new layer on top. Each time it had the same four jobs to do:
+
+- **Screen.** Show people their work, and let them ask for more.
+- **Record.** Remember who did what, to which data.
+- **Files.** Keep the images and the results.
+- **Compute.** Run the programs.
+
+What changed is how these four were divided.
+
+## 2009: one program and a folder of scripts
+
+<Fig caption="The first ChRIS, by Dan Ginsburg. The screen was a program; everything else was files and scripts.">
+  <Row>
+    <Card tone="you" title="Screen">Web pages drawn by a C++ program, with Wt</Card>
+    <Arrow />
+    <Card tone="plain" title="Record">Text and XML files</Card>
+    <Arrow />
+    <Card tone="plain" title="Files">Folders on the laboratory's disks</Card>
+    <Arrow />
+    <Card tone="app" title="Compute">Shell scripts, on a cluster</Card>
+  </Row>
+</Fig>
+
+There was no database. When you sent off a job, the program wrote a line in a schedule file and started a script. To show you what was happening, it read the log files as they grew. A file of permissions said who could see which scans.
+
+It was simple, and it was easy to see into. But each kind of analysis had its own page in the C++ code. To add a new one, you had to change the program itself.
+
+## 2012: feeds, plugins and a database
+
+<Fig caption="ChRIS reloaded, by Nicolas Rannou and Daniel Haehn. Programs became plugins, and a database kept the record.">
+  <Row>
+    <Group tone="chris" title="One large application">
+      <Card tone="you" title="Screen">PHP and JavaScript</Card>
+      <Card tone="chris" title="Record">A MySQL database</Card>
+      <Card tone="app" title="Plugins">Small Python programs</Card>
+    </Group>
+    <Arrow />
+    <Card tone="plain" title="Files">Folders on a shared disk</Card>
+    <Arrow />
+    <Card tone="app" title="Compute">A cluster, or the web server itself</Card>
+  </Row>
+</Fig>
+
+*ChRIS reloaded* solved the problem of adding an analysis. An analysis became a **plugin**, a small program in a folder of its own that described its own settings. _ChRIS_ read the description and drew the form.
+
+The record moved into a database, and it took the shape of a **feed**.
+
+One thing was still awkward. The plugins lived inside _ChRIS_, next to its own code, and used whatever was installed on the machines around it. Moving _ChRIS_ to another hospital meant moving all of that too.
+
+## 2016: a server and its helpers
+
+<Fig caption="CUBE in its first years. The screen moved out, and each job became a service of its own.">
+  <Row>
+    <Card tone="you" title="Screen">Any program that speaks to CUBE</Card>
+    <Arrow />
+    <Card tone="chris" title="CUBE">Users, feeds, plugins: the record</Card>
+    <Arrow />
+    <Group tone="app" title="Where the computing happens">
+      <Card tone="app" title="pfcon">Takes the request</Card>
+      <Card tone="app" title="pfioh">Moves the files</Card>
+      <Card tone="app" title="pman">Runs the container</Card>
+    </Group>
+  </Row>
+</Fig>
+
+This time the parts were separated on purpose. **CUBE**, by Jorge Bernal-Rusiel, kept the record and answered requests. It had no screen of its own, so ChRIS_ui could be built beside it and not inside it.
+
+Plugins became containers in 2017, so they no longer depended on what was installed around them.
+
+Running them was given to three helpers. *pfcon* took a request from CUBE, *pfioh* moved the files to where the computing was, and *pman* started the container. CUBE could now be in one place and the computers in another. At the end of 2017 the files moved as well, from a disk to an object store called Swift.
+
+It was a flexible design with many pieces, and the next years were spent making it smaller again:
+
+- **2020.** CUBE began to hand slow work to a queue, so that you no longer waited for it.
+- **2021.** pfcon learned to move files, and pfioh was retired. The database changed from MySQL to PostgreSQL.
+- **2023.** CUBE learned to keep its files on an ordinary disk again, for those who do not want an object store.
+- **2024.** *oxidicom*, a fast receiver for scans, began to take in what the hospital's archive sends. Folders, links and groups made sharing possible.
+- **2025.** pfcon learned to run containers, and pman was retired. Of three helpers, one was left.
+
+## Today: a layer that knows how to ask
+
+<Fig caption="ChRIS today. mise stands between the screens and CUBE, so each new screen no longer starts from nothing.">
+  <Row>
+    <Group tone="you" title="Screens">
+      <Card tone="you" title="ARGUS">In a browser</Card>
+      <Card tone="you" title="chell">In a terminal</Card>
+    </Group>
+    <Arrow />
+    <Card tone="mise" title="mise">Turns one request into the many that CUBE needs</Card>
+    <Arrow />
+    <Card tone="chris" title="CUBE">The record, in PostgreSQL</Card>
+    <Arrow />
+    <Card tone="app" title="pfcon">Runs plugins on Docker, Podman or Kubernetes</Card>
+  </Row>
+</Fig>
+
+By 2024 the lower half was in good order, and the hard part had moved up. CUBE asks for many small requests, and each new screen had to learn them all again. **mise** learned them once. ARGUS and chell stand on it. ChRIS_ui still speaks to CUBE directly.
+
+Underneath, the work goes on. In 2026 CUBE gained a third place to keep files, S3, the kind of storage that most clouds offer.
+
+## What became of each part
+
+| Part | Years | What it did | What became of it |
+|---|---|---|---|
+| The Wt program | 2009 to 2012 | Drew the pages and started the jobs | Replaced by ChRIS reloaded |
+| ChRIS reloaded | 2012 to 2016 | The whole system, in one application | Replaced by CUBE |
+| CUBE | since 2016 | Keeps the record and answers requests | Still the center |
+| pfcon | since 2017 | Runs plugins where the computing is | Took over the work of pfioh and pman |
+| pfioh | 2017 to 2021 | Moved files | Now part of pfcon |
+| pman | 2016 to 2025 | Started containers | Now part of pfcon |
+| Swift storage | since 2017 | Keeps files as objects | Now one of three choices, with a plain disk and S3 |
+| pfdcm | since 2017 | Asks a hospital's archive for scans | Still in use |
+| oxidicom | since 2024 | Receives the scans | Still in use |
+| chrisapp | 2017 to 2022 | The first toolkit for plugins | Replaced by chris_plugin |
+| The ChRIS store | 2018 to 2023 | A catalog of plugins, on a server of its own | Replaced, in the end, by an [open list](https://github.com/FNNDSC/chris-plugins) |
+| ChRIS_ui | since 2019 | The web page for _ChRIS_ | The older of the two pages; this site teaches ARGUS |
+| miniChRIS | since 2020 | All of _ChRIS_ on one computer | [Still the quickest way](../run/minichris.md) |
+| mise | since 2024 | Speaks to CUBE for every screen | Carries ARGUS and chell |
+
+## What never changed
+
+Almost none of the code from those first versions is left. But someone who used the first _ChRIS_ would know their way around this one. You choose your images. You choose a program. You watch it run. The result stays beside what it was made from, with a record of how it was made.
+
+To see how the parts fit together now, in more detail, read the [contributor's guide](../guide.md).
