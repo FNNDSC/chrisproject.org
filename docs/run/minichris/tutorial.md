@@ -153,7 +153,7 @@ download ~/feeds/feed_1/pl-dircopy_1/pl-simpledsapp_2/data/home_chris_uploads_fi
 
 ## 5. Add a plugin of your own {#5-add-a-plugin-of-your-own}
 
-A plugin is a container image that follows a few rules. This step makes a very small one. For real work, start from the [plugin template](https://github.com/FNNDSC/python-chrisapp-template), which sets up tests and releases too.
+A plugin is a container image that follows a few rules. This step makes a very small one. Its purpose is to show how little a plugin needs. For real work, start with [pf_build](../../plugins/create/pf_build.mdx) or [the template](../../plugins/create.md), which set up tests and releases too.
 
 On your computer, make a directory `pl-hello` with three files. The plugin itself is `hello.py`:
 
@@ -231,4 +231,4 @@ When it has finished, the output folder has a file `hello.txt` that says `Hello,
 
 - [Concepts](./concepts.md) explains what happened behind these steps.
 - [How to](./how-to.md) has instructions for adding published plugins, using the PACS services, and more.
-- The [plugin template](https://github.com/FNNDSC/python-chrisapp-template) is the place to start a real plugin.
+- [Create a plugin](../../plugins/create.md) is the place to start a real one.

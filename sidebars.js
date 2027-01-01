@@ -55,7 +55,7 @@ const sidebars = {
           type: 'category',
           label: 'Create a plugin',
           link: {type: 'doc', id: 'plugins/create'},
-          items: ['plugins/create/tutorial', 'plugins/create/how-to', 'plugins/create/concepts', 'plugins/create/troubleshooting'],
+          items: ['plugins/create/pf_build', 'plugins/create/tutorial', 'plugins/create/how-to', 'plugins/create/concepts', 'plugins/create/troubleshooting'],
         },
         'plugins/convert_python_app',
         'plugins/github_actions',

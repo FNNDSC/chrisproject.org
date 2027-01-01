@@ -24,6 +24,8 @@ const ROOT = path.join(import.meta.dirname, '..');
  */
 // Addresses that have a page on this site, whichever document links to them.
 const HERE = new Map(Object.entries({
+  'https://chrisproject.org/docs/plugins/create': 'docs/plugins/create.md',
+  'https://chrisproject.org/docs/plugins/create/pf_build': 'docs/plugins/create/pf_build.mdx',
   'https://nodejs.org': 'docs/start/install-tools.mdx#node',
   'https://cli.github.com': 'docs/start/install-tools.mdx#gh',
   'https://docs.docker.com/compose/install/standalone/': 'docs/start/install-tools.mdx#podman',
@@ -46,7 +48,17 @@ const SOURCES = [
         title: 'Tutorial: run a plugin in your own ChRIS',
         label: 'Tutorial',
         description: 'Upload a file to miniChRIS, run a plugin on it, find the result, and add a small plugin of your own.',
-        edits: [['link:../README.md#how-to-use-it[README] shows', 'link:../README.md[first page] shows']],
+        edits: [
+          ['link:../README.md#how-to-use-it[README] shows', 'link:../README.md[first page] shows'],
+          [
+            'For real work, start from the https://github.com/FNNDSC/python-chrisapp-template[plugin template], which sets up tests and releases too.',
+            'Its purpose is to show how little a plugin needs. For real work, start with https://chrisproject.org/docs/plugins/create/pf_build[pf_build] or https://chrisproject.org/docs/plugins/create[the template], which set up tests and releases too.',
+          ],
+          [
+            '* The https://github.com/FNNDSC/python-chrisapp-template[plugin template] is the place to start a real plugin.',
+            '* https://chrisproject.org/docs/plugins/create[Create a plugin] is the place to start a real one.',
+          ],
+        ],
       },
       'how-to.adoc': {
         to: 'docs/run/minichris/how-to.md',
@@ -155,7 +167,8 @@ async function raw(source, file) {
   url.pathname = path.posix.join(source.repo, source.branch, source.dir, file);
   const headers = { accept: '*/*', 'user-agent': 'docs-import' };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const response = await fetch(url, { headers });
+  // The host is fixed above, and the path comes from SOURCES.
+  const response = await fetch(url, { headers }); // nosemgrep
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}: ${url}`);
   return response;
 }
