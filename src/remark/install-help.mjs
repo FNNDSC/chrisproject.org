@@ -8,34 +8,36 @@
 const PAGE = "/docs/start/install-tools";
 
 /** The word a command starts with → the section of the page, and the name to show. */
-const PROGRAMS = {
-  "./minichris.sh": ["docker", "Docker"],
-  apptainer: ["apptainer", "Apptainer"],
-  brew: ["homebrew", "Homebrew"],
-  chell: ["chell", "chell"],
-  ci_setup: ["gh", "gh"],
-  curl: ["curl", "curl"],
-  docker: ["docker", "Docker"],
-  "docker-compose": ["docker", "Docker"],
-  gh: ["gh", "gh"],
-  git: ["git", "git"],
-  helm: ["helm", "Helm"],
-  helmfile: ["helmfile", "Helmfile"],
-  jq: ["jq", "jq"],
-  kubectl: ["kubectl", "kubectl"],
-  node: ["node", "Node.js"],
-  npm: ["node", "npm"],
-  npx: ["node", "npx"],
-  oc: ["oc", "oc"],
-  pip: ["python", "Python"],
-  pip3: ["python", "Python"],
-  podman: ["podman", "Podman"],
-  python: ["python", "Python"],
-  python3: ["python", "Python"],
-  ssh: ["ssh", "ssh"],
-  uv: ["uv", "uv"],
-  uvx: ["uv", "uv"],
-};
+const PROGRAMS = new Map(
+  Object.entries({
+    "./minichris.sh": ["docker", "Docker"],
+    apptainer: ["apptainer", "Apptainer"],
+    brew: ["homebrew", "Homebrew"],
+    chell: ["chell", "chell"],
+    ci_setup: ["gh", "gh"],
+    curl: ["curl", "curl"],
+    docker: ["docker", "Docker"],
+    "docker-compose": ["docker", "Docker"],
+    gh: ["gh", "gh"],
+    git: ["git", "git"],
+    helm: ["helm", "Helm"],
+    helmfile: ["helmfile", "Helmfile"],
+    jq: ["jq", "jq"],
+    kubectl: ["kubectl", "kubectl"],
+    node: ["node", "Node.js"],
+    npm: ["node", "npm"],
+    npx: ["node", "npx"],
+    oc: ["oc", "oc"],
+    pip: ["python", "Python"],
+    pip3: ["python", "Python"],
+    podman: ["podman", "Podman"],
+    python: ["python", "Python"],
+    python3: ["python", "Python"],
+    ssh: ["ssh", "ssh"],
+    uv: ["uv", "uv"],
+    uvx: ["uv", "uv"],
+  }),
+);
 
 const SHELLS = new Set(["shell", "bash", "sh", "console"]);
 
@@ -51,7 +53,7 @@ export function programsOf(code) {
       if (words[0] === "CONTAINER_ENGINE=podman") found.push("podman");
       while (/^(sudo|env|time|[A-Za-z_]\w*=\S*)$/.test(words[0] ?? ""))
         words.shift();
-      if (Object.hasOwn(PROGRAMS, words[0] ?? "")) found.push(words[0]);
+      if (PROGRAMS.has(words[0])) found.push(words[0]);
     }
   }
   return found;
@@ -62,9 +64,7 @@ const textOf = (node) =>
   node.value ?? (node.children ?? []).map(textOf).join("");
 
 function helpFor(programs) {
-  const children = [
-    text(programs.length > 0 ? "Not installed yet? How to install " : ""),
-  ];
+  const children = [text("Not installed yet? How to install ")];
   programs.forEach(([section, name], index) => {
     if (index > 0)
       children.push(text(index === programs.length - 1 ? " and " : ", "));
@@ -96,26 +96,23 @@ export default function installHelp() {
     if (/npm install (-g|--global) @fnndsc\/chell/.test(String(file)))
       seen.add("chell");
 
-    const visit = (parent) => {
-      for (let index = 0; index < (parent.children?.length ?? 0); index++) {
-        const node = parent.children[index];
-        if (node.type !== "code") {
-          visit(node);
-          continue;
-        }
-        if (!SHELLS.has(node.lang ?? "")) continue;
-        const missing = [];
-        for (const program of programsOf(node.value)) {
-          const entry = PROGRAMS[program];
-          if (seen.has(entry[0])) continue;
-          seen.add(entry[0]);
-          missing.push(entry);
-        }
-        if (missing.length > 0) {
-          parent.children.splice(index, 0, helpFor(missing));
-          index++;
-        }
+    const withHelp = (node) => {
+      if (node.type !== "code") {
+        visit(node);
+        return [node];
       }
+      if (!SHELLS.has(node.lang ?? "")) return [node];
+      const missing = [];
+      for (const program of programsOf(node.value)) {
+        const entry = PROGRAMS.get(program);
+        if (seen.has(entry[0])) continue;
+        seen.add(entry[0]);
+        missing.push(entry);
+      }
+      return missing.length > 0 ? [helpFor(missing), node] : [node];
+    };
+    const visit = (parent) => {
+      if (parent.children) parent.children = parent.children.flatMap(withHelp);
     };
     visit(tree);
   };

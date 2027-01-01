@@ -4,6 +4,9 @@ import styles from "./styles.module.css";
 
 type Tone = "chris" | "mise" | "app" | "pacs" | "you" | "plain";
 
+/** The name of a style → its class. */
+const classes = new Map(Object.entries(styles));
+
 /** A figure: a caption, and cards joined by arrows. Follows the page's light or dark theme. */
 export function Fig({
   caption,
@@ -36,7 +39,7 @@ export function Group({
   children: ReactNode;
 }): JSX.Element {
   return (
-    <div className={clsx(styles.group, styles[tone])}>
+    <div className={clsx(styles.group, classes.get(tone))}>
       <div className={styles.groupTitle}>{title}</div>
       <div className={styles.row}>{children}</div>
     </div>
@@ -56,7 +59,7 @@ export function Card({
   children?: ReactNode;
 }): JSX.Element {
   return (
-    <div className={clsx(styles.card, styles[tone])}>
+    <div className={clsx(styles.card, classes.get(tone))}>
       <div className={styles.cardTitle}>
         {n !== undefined && <span className={styles.number}>{n}</span>}
         {title}

@@ -23,7 +23,7 @@ const ROOT = path.join(import.meta.dirname, '..');
  * links               other files that the sources link to → the page that stands in for them here
  */
 // Addresses that have a page on this site, whichever document links to them.
-const HERE = {
+const HERE = new Map(Object.entries({
   'https://nodejs.org': 'docs/start/install-tools.mdx#node',
   'https://cli.github.com': 'docs/start/install-tools.mdx#gh',
   'https://docs.docker.com/compose/install/standalone/': 'docs/start/install-tools.mdx#podman',
@@ -31,7 +31,7 @@ const HERE = {
   'https://chrisproject.org/docs/run/helm': 'docs/run/helm.md',
   'https://github.com/HARBOR-Medical-AI/mise/blob/main/packages/chell/docs/plugins.adoc':
     'docs/use/chell/commands.md#plugin',
-};
+}));
 
 const SOURCES = [
   {
@@ -149,16 +149,16 @@ const CHELL = {
   description: 'Every chell command, with its options and examples, from the help of chell itself.',
 };
 
-async function get(url, accept = '*/*') {
-  const headers = { accept, 'user-agent': 'docs-import' };
+/** A file of a source, as it is on GitHub now. */
+async function raw(source, file) {
+  const url = new URL('https://raw.githubusercontent.com');
+  url.pathname = path.posix.join(source.repo, source.branch, source.dir, file);
+  const headers = { accept: '*/*', 'user-agent': 'docs-import' };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const response = await fetch(url, { headers });
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}: ${url}`);
   return response;
 }
-
-const raw = (source, file) =>
-  get(`https://raw.githubusercontent.com/${source.repo}/${source.branch}/${path.posix.join(source.dir, file)}`);
 
 /** The address of another page, written relative to the page that links to it. */
 function relative(from, to) {
@@ -167,12 +167,14 @@ function relative(from, to) {
 }
 
 function resolver(source, page, images) {
+  const pages = new Map(Object.entries(source.pages).map(([file, { to }]) => [file, to]));
+  const links = new Map(Object.entries(source.links));
   return {
     link(target) {
-      if (HERE[target]) return relative(page.to, HERE[target]);
+      if (HERE.has(target)) return relative(page.to, HERE.get(target));
       if (/^[a-z]+:/.test(target)) return target;
       const [file, anchor] = target.split('#');
-      const to = source.pages[file]?.to ?? source.links[file];
+      const to = pages.get(file) ?? links.get(file);
       const hash = anchor ? `#${toAnchor(anchor)}` : '';
       if (to) return relative(page.to, to) + hash;
       return `https://github.com/${source.repo}/blob/${source.branch}/${path.posix.join(source.dir, file)}${hash}`;
@@ -246,12 +248,16 @@ jobs.push(makeChellPage());
 let changed = 0;
 for (const [name, bytes] of (await Promise.all(jobs)).flat()) {
   const target = path.join(ROOT, name);
+  // The names below come from SOURCES and CHELL above, and not from anything downloaded.
+  // eslint-disable-next-line security/detect-non-literal-fs-filename
   const present = await readFile(target).catch(() => null);
   if (present?.equals(bytes)) continue;
   changed++;
   console.log(`${checkOnly ? 'out of date' : 'wrote'}: ${name}`);
   if (!checkOnly) {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
     await mkdir(path.dirname(target), { recursive: true });
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
     await writeFile(target, bytes);
   }
 }
