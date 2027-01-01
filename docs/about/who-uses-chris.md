@@ -17,7 +17,7 @@ On average, a result was ready in about 42 seconds.
 
 The study is published:
 
-> Tsai A, Samal S, Lamonica P, Morris N, McNeil J, Pienaar R. *Clinical deployment and prospective validation of an AI model for limb-length discrepancy measurements using an open-source platform.* European Radiology. 2025. [doi:10.1007/s00330-025-12022-0](https://doi.org/10.1007/s00330-025-12022-0)
+> Tsai A, Samal S, Lamonica P, Morris N, McNeil J, Pienaar R. *Clinical deployment and prospective validation of an AI model for limb-length discrepancy measurements using an open-source platform.* European Radiology. 2026;36:1698-1708. [doi:10.1007/s00330-025-12022-0](https://doi.org/10.1007/s00330-025-12022-0)
 
 ## HARBOR
 

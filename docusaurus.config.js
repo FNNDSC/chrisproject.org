@@ -181,6 +181,10 @@ const config = {
                 label: 'GitHub',
                 to: 'https://github.com/FNNDSC'
               },
+              {
+                label: 'Email',
+                href: 'mailto:Newborn_FNNDSCdev-dl@childrens.harvard.edu'
+              },
               {label: 'Get help', to: '/docs/about/help'},
             ]
           }

@@ -9,7 +9,7 @@ description: What to do when you cannot sign in to ChRIS, an upload stops, a plu
 
 - Check the address. The public _ChRIS_ is at https://porter.chrisproject.org. Older addresses that begin with `app.` no longer work.
 - Accounts belong to one server. An account for the public _ChRIS_ does not work at your institution, or the other way around.
-- If you forgot your password, [ask for help](../about/help.md). You cannot reset it yourself.
+- If you forgot your password, [write to the team](../about/help.md). You cannot reset it yourself.
 
 ## My plugin failed {#failed}
 
