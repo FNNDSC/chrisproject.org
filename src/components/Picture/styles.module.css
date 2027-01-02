@@ -1,0 +1,52 @@
+.picture {
+  --pic-ink: #14283a;
+  --pic-dim: #52606d;
+  --pic-line: #4185ca;
+  --pic-fill: #8ee5ff;
+  --pic-deep: #275584;
+  --pic-card: #ffffff;
+  --pic-pale: #e3f1fb;
+  --pic-move: #c2570c;
+  container-type: inline-size;
+  margin: 1.5rem 0 2.5rem;
+}
+
+[data-theme="dark"] .picture {
+  --pic-ink: #eef3f8;
+  --pic-dim: #b3bcc7;
+  --pic-line: #5b9bdc;
+  --pic-deep: #1d4a73;
+  --pic-card: #1f2329;
+  --pic-pale: #22364a;
+  --pic-move: #f59e5b;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll svg {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.caption {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.hint {
+  display: none;
+}
+
+@container (max-width: 600px) {
+  .scroll svg {
+    min-width: 760px;
+  }
+
+  .hint {
+    display: inline;
+  }
+}

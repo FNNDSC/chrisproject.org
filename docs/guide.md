@@ -24,6 +24,8 @@ Start with an issue in the repository that holds the part you want to change, an
 
 ## Architecture
 
+[How _ChRIS_ is built](./about/architecture.mdx) shows the parts in plain pictures. Start there. This section has more detail, for people who work on the code.
+
 _ChRIS_ is a distributed, "hybrid cloud" application. Two figures describe it. The first reads the whole of it as a machine, in layers; the second opens the backend up as blocks and shows who talks to whom.
 
 ### ChRIS as a machine

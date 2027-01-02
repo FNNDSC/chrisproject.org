@@ -51,7 +51,7 @@ The archive where a hospital keeps its medical images. The letters stand for *pi
 
 ### pfcon
 
-The service that runs plugins on a compute resource, when the _ChRIS_ server asks it to.
+The service that runs plugins on a compute resource, when the _ChRIS_ server asks it to. See [How a plugin runs](./about/architecture.mdx#plugins).
 
 ### Pipeline
 
