@@ -96,7 +96,7 @@ const sidebars = {
       type: 'category',
       label: 'Administer ChRIS',
       link: {type: 'doc', id: 'admin/index'},
-      items: ['admin/users', 'admin/groups', 'admin/plugins', 'admin/pipelines', 'admin/compute', 'admin/authentik-ldap', 'admin/hacks'],
+      items: ['admin/chell', 'admin/users', 'admin/groups', 'admin/plugins', 'admin/pipelines', 'admin/compute', 'admin/authentik-ldap', 'admin/hacks'],
     },
     {
       type: 'category',

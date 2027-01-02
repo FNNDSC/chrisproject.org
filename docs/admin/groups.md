@@ -18,7 +18,7 @@ Do not delete or rename these two.
 
 ## Make a group {#make}
 
-On [the administration page](./index.mdx#where), press **Add** beside **Groups**. Type a name and press **Save**. You do not need to choose any permissions.
+There is [no command for this in `chell` yet](./chell.md#missing-in-chell). On [the administration page](./index.mdx#where), press **Add** beside **Groups**. Type a name and press **Save**. You do not need to choose any permissions.
 
 With `curl`:
 

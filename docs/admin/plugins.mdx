@@ -45,7 +45,7 @@ A version that is registered cannot be registered again. If you change a plugin,
 
 ## Give a plugin more memory {#limits}
 
-A plugin that stops with `OOMKilled` needed more memory than it got. Raise its minimum. You need the plugin's number, from `plugin list --table`. For number 7:
+A plugin that stops with `OOMKilled` needed more memory than it got. Raise its minimum. There is [no command for this in `chell` yet](./chell.md#missing-in-chell), so use the API. You need the plugin's number, from `plugin list --table`. For number 7:
 
 ```shell
 curl -u admin -X PUT https://cube.example.org/chris-admin/api/v1/7/ \

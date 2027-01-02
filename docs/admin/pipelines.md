@@ -18,7 +18,7 @@ As an administrator, you make sure that the plugins are there. A pipeline is ref
 
 ## Remove a pipeline {#remove}
 
-The administration page does not show pipelines. Its owner removes one with `curl`, and so can `chris`. Other administrators cannot.
+Neither `chell` nor the administration page can remove a pipeline [yet](./chell.md#missing-in-chell). Its owner removes one with `curl`, and so can `chris`. Other administrators cannot.
 
 Find the number of the pipeline with `pipeline list` in the console. For number 12:
 

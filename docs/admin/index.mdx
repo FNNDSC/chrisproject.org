@@ -18,18 +18,19 @@ These pages are for the person who looks after a _ChRIS_: who gives people accou
 | add, change or remove a pipeline | [Pipelines](./pipelines.md) |
 | say where jobs run, and for how long | [Compute resources](./compute.mdx) |
 | see what a user sees, to find a fault | [Workarounds](./hacks.md) |
+| know if a task works in `chell` and ARGUS | [What chell can do](./chell.md) |
 
-## Three places to do it {#where}
+## Where to do it {#where}
 
-<Fig caption="One server, three ways to administer it. Not every task can be done in every place.">
+<Fig caption="One server, three ways to administer it. Start with the console.">
   <Row>
-    <Card tone="you" title="The administration page">In a browser, at /chris-admin/. Users, groups, plugins, compute resources</Card>
-    <Card tone="app" title="sudo in the console">In ARGUS or chell. Plugins and the members of groups</Card>
-    <Card tone="plain" title="The API">With curl, or from a script. Plugins, groups, pipelines and new users</Card>
+    <Card tone="you" title="The console">sudo, in ARGUS or chell. Adds plugins and changes who is in a group</Card>
+    <Card tone="app" title="The API">With curl, or from a script. Plugins, groups, pipelines and new users</Card>
+    <Card tone="plain" title="The administration page">In a browser, at /chris-admin/. Users, and what the console cannot do yet</Card>
   </Row>
 </Fig>
 
-**The administration page** is at `https://cube.example.org/chris-admin/`, with your server's address. On [miniChRIS](../run/minichris.md) it is [localhost:8000/chris-admin/](http://localhost:8000/chris-admin/).
+The console is where all of this is meant to happen, and the administration page is to be replaced by it. That work is not finished: today you need the page for most tasks with users, and for some others. [What chell can do, and what it cannot do yet](./chell.md) has the full list.
 
 **`sudo`** runs one command as an administrator, in the console of ARGUS or in [chell](../use/chell.md). You stay signed in as yourself:
 
@@ -43,6 +44,8 @@ Added maria to lab (3).
 It asks for the administrator's name and password each time, and does not keep them.
 
 **The API** is for scripts. Each page here has the commands.
+
+**The administration page** is at `https://cube.example.org/chris-admin/`, with your server's address. On [miniChRIS](../run/minichris.md) it is [localhost:8000/chris-admin/](http://localhost:8000/chris-admin/).
 
 ## Who is an administrator {#who}
 

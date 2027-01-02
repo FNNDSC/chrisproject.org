@@ -7,6 +7,8 @@ description: How an administrator adds a ChRIS account, changes its password, sw
 
 If people sign in with the accounts of your institution, make and remove the accounts [there](./authentik-ldap.md). _ChRIS_ makes its own copy the first time a person signs in. This page is for accounts that exist only in _ChRIS_.
 
+Most of this page uses [the administration page](./index.mdx#where). `chell` has a command `sudo user`, but it does not work with the current _ChRIS_ server yet: see [what is missing](./chell.md#missing-in-server).
+
 On the administration page, users are called **User proxys**.
 
 ## Add a user {#add}
@@ -44,6 +46,16 @@ People cannot reset a password that they have forgotten. An administrator sets a
 1. On the administration page, press **User proxys** and then the name.
 2. The **Password** box holds a long code, not the password. Delete all of it and type the new password.
 3. Press **Save**.
+
+Or use the API, as `chris`. Other administrators cannot. You need the person's number, which `group members all_users` shows in the console. For number 4:
+
+```shell
+curl -u chris -X PUT https://cube.example.org/api/v1/users/4/ \
+    -H 'Content-Type: application/json' \
+    -d '{"email": "maria@example.org", "password": "a new password"}'
+```
+
+Always write both. This replaces the email address too.
 
 For the account `chris`, change the [configuration](./index.mdx#who) instead.
 
@@ -86,7 +98,3 @@ DISABLE_USER_ACCOUNT_CREATION: "true"
 The [Helm chart](../run/helm.md) does this for you. miniChRIS does not, because it is only for trying _ChRIS_.
 
 When it is set, you can still add users on the administration page.
-
-## Not ready yet {#not-ready}
-
-`chell` has a command `sudo user`, to add, switch off and remove accounts. The current _ChRIS_ server, 6.12.0, does not have the part it needs, and the command ends with an error. Use the administration page until then.
