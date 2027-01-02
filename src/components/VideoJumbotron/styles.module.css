@@ -18,6 +18,21 @@
   border-radius: 8px;
 }
 
+.figure {
+  margin: 0;
+}
+
+.credit {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: #b8c4d0;
+}
+
+.credit a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 @media screen and (max-width: 996px) {
   .stage {
     grid-template-columns: minmax(0, 1fr);
