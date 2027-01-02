@@ -9,6 +9,7 @@ import Whole from '@site/static/img/architecture/whole.svg';
 import InsideCube from '@site/static/img/architecture/inside-cube.svg';
 import Networks from '@site/static/img/architecture/networks.svg';
 import Scans from '@site/static/img/architecture/scans.svg';
+import ByItself from '@site/static/img/architecture/by-itself.svg';
 import Files from '@site/static/img/architecture/files.svg';
 
 # How ChRIS is built
@@ -32,6 +33,7 @@ You can use _ChRIS_ without knowing any of this. Read on if you are curious, or 
 | **The files** | One place to store everything | Yes |
 | **pfdcm** | Asks a hospital's archive for scans | Only with an archive |
 | **oxidicom** | Receives the scans that the archive sends | Only with an archive |
+| **Hasura** and **serie** | Start an analysis when a certain kind of scan arrives | Only for work that starts by itself |
 
 The hospital's archive, its **PACS**, is not part of _ChRIS_. To try things out without one, use **Orthanc**, a small archive that [miniChRIS](../run/minichris/how-to.md) can start for you.
 
@@ -88,6 +90,26 @@ Two small services stand between CUBE and the archive. One asks, and the other r
 6. When a series is complete, oxidicom tells CUBE, which adds it to the record. Now you can use it.
 
 If you set this up, the hospital's archive must know oxidicom and be able to connect to it. oxidicom writes to an ordinary folder, so it needs _ChRIS_ to keep its files on a shared disk. More is in [the pages about oxidicom](../oxidicom/index.md).
+
+## Work that starts by itself {#by-itself}
+
+An analysis does not have to wait for someone to start it. With two more parts, _ChRIS_ can start one as soon as the right kind of scan arrives.
+
+<Picture caption="From a new scan to a new analysis, with nobody pressing a button.">
+  <ByItself />
+</Picture>
+
+1. A new scan is added to CUBE's record.
+2. **Hasura** watches the database, and notices it.
+3. Hasura tells **serie**, and passes on the rules that you wrote. serie compares the scan with them.
+4. If the scan matches, serie asks CUBE to run the plugins or the pipeline that the rule names.
+5. A new analysis appears, with the scan in it and the work under way.
+
+A rule looks at what the scanner wrote about the scan, such as its description. For example: for every series called "Hips to Ankles", run the [leg-length pipeline](https://github.com/FNNDSC/pl-dylld).
+
+Hasura is a program from [another project](https://hasura.io). [serie](https://github.com/HARBOR-Medical-AI/serie) is ours. The [Helm chart](../run/helm.md) does not include them, so you install them yourself. miniChRIS [can start Hasura](../run/minichris/how-to.md#use-hasura), but not serie.
+
+Hasura reads the database directly, so the permissions of _ChRIS_ do not apply to it. Keep it where only administrators can reach it.
 
 ## Where files are kept {#files}
 
