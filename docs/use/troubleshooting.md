@@ -24,7 +24,7 @@ The reason is usually in the last lines. Common ones:
 | The log says | What it usually means |
 |---|---|
 | no files found, nothing to do | The plugin was run in the wrong folder, or the files are of a type it does not read |
-| `Killed`, or nothing at all | It ran out of memory. Ask an administrator, or use a larger server. |
+| `Killed`, or nothing at all | It ran out of memory. Ask an administrator to [give the plugin more memory](../admin/plugins.mdx#limits), or use a larger server. |
 | unrecognized arguments | A setting is misspelled. Check with `--parameters`. |
 | `ImportError`, `Traceback` | A fault in the plugin. Report it on the plugin's GitHub page. |
 

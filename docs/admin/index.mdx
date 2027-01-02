@@ -1,0 +1,80 @@
+---
+title: Administer ChRIS
+description: What an administrator of a ChRIS server can do, where each task is done, and which actions cannot be undone.
+---
+
+# Administer _ChRIS_
+
+These pages are for the person who looks after a _ChRIS_: who gives people accounts, adds plugins and decides where jobs run. To install one, see [Run your own ChRIS](../run/index.md).
+
+## Find your task
+
+| You want to | Go to |
+|---|---|
+| give a person an account, or take it away | [Users](./users.mdx) |
+| let people sign in with the accounts of your institution | [Sign-in with LDAP](./authentik-ldap.md) |
+| put people in a group, or decide who may use the PACS | [Groups and access](./groups.md) |
+| add plugins, give one more memory, or remove one | [Plugins](./plugins.mdx) |
+| add, change or remove a pipeline | [Pipelines](./pipelines.md) |
+| say where jobs run, and for how long | [Compute resources](./compute.mdx) |
+| see what a user sees, to find a fault | [Workarounds](./hacks.md) |
+
+## Three places to do it {#where}
+
+<Fig caption="One server, three ways to administer it. Not every task can be done in every place.">
+  <Row>
+    <Card tone="you" title="The administration page">In a browser, at /chris-admin/. Users, groups, plugins, compute resources</Card>
+    <Card tone="app" title="sudo in the console">In ARGUS or chell. Plugins and the members of groups</Card>
+    <Card tone="plain" title="The API">With curl, or from a script. Plugins, groups, pipelines and new users</Card>
+  </Row>
+</Fig>
+
+**The administration page** is at `https://cube.example.org/chris-admin/`, with your server's address. On [miniChRIS](../run/minichris.md) it is [localhost:8000/chris-admin/](http://localhost:8000/chris-admin/).
+
+**`sudo`** runs one command as an administrator, in the console of ARGUS or in [chell](../use/chell.md). You stay signed in as yourself:
+
+```text
+anna@cube:~$ sudo group adduser lab maria
+Administrator username: chris
+Administrator password:
+Added maria to lab (3).
+```
+
+It asks for the administrator's name and password each time, and does not keep them.
+
+**The API** is for scripts. Each page here has the commands.
+
+## Who is an administrator {#who}
+
+There are three kinds, and they can do different things:
+
+| | `chris` | Superuser | Staff |
+|---|---|---|---|
+| Who | The first account, made with the server | Anyone you give **Superuser status** and **Staff status** | Anyone you give **Staff status** only, or who is in the administrators' group of your [LDAP](./authentik-ldap.md) |
+| Add plugins and compute resources, change groups | Yes | Yes | Yes, with `sudo` or the API |
+| Use the administration page | Yes | Yes | They can sign in, but it is empty until you also give them permissions |
+| Add and remove users on that page | Yes | Yes | No |
+| Read everybody's files and analyses | **Yes** | No | No |
+| Change or remove another person's pipeline | Yes | No | No |
+
+`chris` is special because of its name. No other account can be given the same powers.
+
+- Use `chris` only when you need it. For daily work, give yourself an ordinary account.
+- Do not give its password to people who only need to add plugins. Give them **Staff status**.
+- Set its password in the server's configuration, as `CHRIS_SUPERUSER_PASSWORD`. A password you set anywhere else is replaced the next time the server prepares its database, as it does in an upgrade.
+
+## What you cannot undo {#no-undo}
+
+Nothing that you delete in _ChRIS_ can be brought back, except from a backup. Some deletions take much more with them than their name says:
+
+| If you delete | You also delete |
+|---|---|
+| a plugin | the results of **everybody** who ever ran it, and every later step that started from those results |
+| a user | all their files and analyses, and any steps they added to other people's analyses |
+| the user `chris` | the folders of every user. **Never do this.** |
+| a group | what was shared with that group is no longer shared. The files stay. |
+| the group `all_users` or `pacs_users` | new accounts can no longer be made correctly. **Never do this.** |
+| a pipeline | the record that it was run. The results stay. |
+| a compute resource | nothing. _ChRIS_ refuses if a plugin has no other place to run. |
+
+There is almost always a safer way: [switch an account off](./users.mdx#disable), or [leave the old version of a plugin](./plugins.mdx#remove) where it is.

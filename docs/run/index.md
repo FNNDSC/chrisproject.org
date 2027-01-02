@@ -13,6 +13,8 @@ description: Which way to run ChRIS fits you. A laptop for trying it, a cloud ma
 
 miniChRIS is for trying and testing. Its passwords are public, so it must not hold patient data.
 
+When it runs, [Administer ChRIS](../admin/index.mdx) shows how to add users and plugins.
+
 To change the source code of the _ChRIS_ server itself, see its [repository](https://github.com/FNNDSC/ChRIS_ultron_backEnd).
 
 ## Before you put patient data in it

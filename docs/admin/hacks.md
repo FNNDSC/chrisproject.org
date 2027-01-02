@@ -1,6 +1,6 @@
 ---
 title: Workarounds
-description: Workarounds for ChRIS administrators. Acting as another user to find a fault, and raising a plugin's memory limit.
+description: Workarounds for ChRIS administrators. Acting as another user to find a fault, and what to do when a plugin runs out of memory.
 ---
 
 # Workarounds
@@ -35,29 +35,6 @@ Token.objects.filter(user=user).delete()
 
 This also signs the user out wherever they used that token.
 
-## Modifying Read-Only Plugin Properties
+## A plugin runs out of memory
 
-OOMKilled is a frustrating problem in _ChRIS_. Setting `memory_limit` for plugin
-instances can be tedious, furthermore it can't even be set for plugin instances
-created by a workflow.
-
-The proper way to fix these problems is to delete the plugin then re-upload it.
-Alternatively, plugin properties can be modified in-place using the Django shell.
-
-The `min_memory_limit` of a plugin can be increased using the Django shell.
-First, open a Django Python shell, e.g.
-
-```shell
-kubectl exec -it -n chris deploy/chris-server -- python manage.py shell
-```
-
-Then find your plugin and customize it to your heart's content, though be mindful
-of how modification can break things for your users, and can violate reproducibility.
-
-```python
-from plugins.models import Plugin
-p = Plugin.objects.get(dock_image='fnndsc/pl-nii2mnc:1.1.0')
-p.min_memory_limit = 2048
-p.save()
-```
-
+Raise its minimum, as in [Give a plugin more memory](./plugins.mdx#limits). Do not delete the plugin and add it again: that deletes everybody's results from it.

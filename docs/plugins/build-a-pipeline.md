@@ -34,11 +34,11 @@ plugin_tree:
 - `plugin` is the plugin and its version. Always give the version, so that the pipeline does the same next year.
 - `previous` is the step whose output this one reads. The first step has `~`, which means none. Two steps may have the same `previous`; the pipeline then branches.
 - `plugin_parameter_defaults` are the settings that differ from the plugin's own. If a plugin has a setting with no default, you must give it here.
-- `locked: false` lets other people change the settings when they run it.
+- `locked: false` lets other people see the pipeline and run it. With `true`, only you can.
 
 :::info[Draft: not yet run]
 
-This example follows the format of the pipelines in the public index. It still has to be loaded into a _ChRIS_ and run.
+A _ChRIS_ 6.12.0 accepts this file as it is. The pipeline still has to be run to the end.
 
 :::
 
