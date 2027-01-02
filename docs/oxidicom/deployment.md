@@ -1,80 +1,100 @@
 ---
-description: The environment variables that configure oxidicom.
-title: Deployment
+description: Every setting of oxidicom, how to make it faster, and how it behaves when something fails.
+title: Settings
 sidebar_position: 2
 ---
 
-## Environment Variables
+# Settings of oxidicom
 
-Only `OXIDICOM_CELERY_BROKER` and `OXIDICOM_FILES_ROOT` are required. Those configure how oxidicom connects to _CUBE_.
-The other variables are either for optional features or performance tuning.
+_oxidicom_ takes its settings from environment variables. The [Helm chart](../run/helm.md) and [miniChRIS](../run/minichris.md) set them for you. Read this page if you start _oxidicom_ yourself, or want to change something.
 
-| Name                             | Description                                                                           |
-|----------------------------------|---------------------------------------------------------------------------------------|
-| `OXIDICOM_CELERY_BROKER`         | (required) Broker address for celery (starts with either `amqp://` or `redis://`)     |
-| `OXIDICOM_FILES_ROOT`            | (required) Path to where _CUBE_'s storage is mounted                                  |
-| `OXIDICOM_QUEUE_NAME`            | (optional) Celery queue name for the celery `register_pacs_series` task               |
-| `OXIDICOM_NATS_ADDRESS`          | (optional) NATS server where to send progress messages                                |
-| `OXIDICOM_PROGRESS_INTERVAL`     | Minimum delay between progress messages. Uses [humantime] syntax, e.g. `5ms`.         |
-| `OXIDICOM_SCP_AET`               | DICOM AE title (PACS pushing to `oxidicom` should be configured to push to this name) |
-| `OXIDICOM_SCP_STRICT`            | Whether receiving PDUs must not surpass the negotiated maximum PDU length.            |
-| `OXIDICOM_SCP_UNCOMPRESSED_ONLY` | Only accept native/uncompressed transfer syntaxes                                     |                                                      
-| `OXIDICOM_SCP_PROMISCUOUS`       | Whether to accept unknown abstract syntaxes.                                          |
-| `OXIDICOM_SCP_MAX_PDU_LENGTH`    | Maximum PDU length                                                                    |
-| `OXIDICOM_LISTENER_THREADS`      | Maximum number of concurrent SCU clients to handle. (see [Performance Tuning])        |
-| `OXIDICOM_LISTENER_PORT`         | TCP port number to listen on                                                          |
-| `OXIDICOM_DEV_SLEEP`             | Duration to sleep between sending [LONK] notifications. **Only useful for development purposes.** |
-| `TOKIO_WORKER_THREADS`           | Number of threads to use for the async runtime                                        |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`    | OpenTelemetry Collector gRPC endpoint                                                 |
-| `OTEL_RESOURCE_ATTRIBUTES`       | Resource attributes, e.g. `service.name=oxidicom-test`                                |
-| `RUST_LOG`                       | Logging verbosity, set `oxidicom=info` to turn on verbose messages.                   |
+## Which version {#version}
 
-[humantime]: https://docs.rs/humantime/2.1.0/humantime/fn.parse_duration.html
-[Performance Tuning]: #performance-tuning
-[LONK]: ./lonk.md
+The setting for the queue has a different name in version 4, so check which version you have:
 
-See [src/settings.rs](https://github.com/FNNDSC/oxidicom/blob/master/src/settings.rs) for the source of truth on the table above and default values of optional settings.
+| Version | Who uses it | The address of the queue |
+|---|---|---|
+| `3.1.0` | The Helm chart and miniChRIS | `OXIDICOM_AMQP_ADDRESS`, for RabbitMQ |
+| `4.0.0-alpha.1` | The newest CUBE for developers | `OXIDICOM_CELERY_BROKER`, for RabbitMQ or a server that speaks Redis |
 
-## Performance Tuning
+With the wrong name, _oxidicom_ stops at once and says `missing field`.
 
-Behind the scenes, _oxidicom_ has three components connected by asynchronous channels:
+## Environment variables {#environment-variables}
 
-1. listener: receives DICOM objects over TCP
-2. writer: writes DICOM objects to storage
-3. notifier: emits progress messages to NATS and series registration jobs to celery
+These you must set:
 
-`OXIDICOM_LISTENER_THREADS` controls the parallelism of the listener, whereas
-`TOKIO_WORKER_THREADS` controls the async runtime's thread pool which is shared
-between the writer and registerer. (The reason why we have two thread pools is
-an implementation detail: the Rust ecosystem suffers from a sync/async divide.)
+| Name | What it is |
+|---|---|
+| `OXIDICOM_CELERY_BROKER`, or `OXIDICOM_AMQP_ADDRESS` in version 3 | The address of CUBE's queue. It starts with `amqp://` or, in version 4 only, `redis://`. |
+| `OXIDICOM_FILES_ROOT` | The folder where the storage of CUBE is mounted |
+| `OXIDICOM_SCP_AET` | The name (AE title) of this receiver, usually `ChRIS` |
+| `OXIDICOM_QUEUE_NAME` | The name of the queue. For CUBE 6.12, set it to `pacs`. If you leave it out it is `main2`, which CUBE no longer reads, and no series is ever added. |
 
-### Message Frequency
+These you may set:
 
-Increase the value for `OXIDICOM_PROGRESS_INTERVAL` to decrease the rate of messages.
-Doing so will decrease load on _CUBE_'s ASGI web server and improve _ChRIS\_ui_ performance.
+| Name | What it is | If you leave it out |
+|---|---|---|
+| `OXIDICOM_NATS_ADDRESS` | The address of NATS, which carries the count to the screen | No count is sent |
+| `OXIDICOM_PROGRESS_INTERVAL` | The shortest time between two counts for a series, [such as](https://docs.rs/humantime/2.1.0/humantime/fn.parse_duration.html) `100ms` | `500ms` |
+| `OXIDICOM_LISTENER_PORT` | The port to listen on | `11111` |
+| `OXIDICOM_LISTENER_THREADS` | How many connections to serve at once | `8` |
+| `OXIDICOM_SCP_PROMISCUOUS` | `true` accepts kinds of DICOM object that _oxidicom_ does not know | `false` |
+| `OXIDICOM_SCP_UNCOMPRESSED_ONLY` | `true` accepts only images that are not compressed | `false` |
+| `OXIDICOM_SCP_MAX_PDU_LENGTH` | The largest piece of data to receive at once, in bytes | `16384` |
+| `OXIDICOM_SCP_STRICT` | `true` refuses pieces that are larger than was agreed | `false` |
+| `RUST_LOG` | How much to write in the log, such as `oxidicom=info` | Only errors |
+| `TOKIO_WORKER_THREADS` | How many threads to use for the work between receiving and writing | One for each processor |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Where to send traces | [See below](#observability) |
+| `OTEL_RESOURCE_ATTRIBUTES` | Labels for the traces, such as `service.name=oxidicom` | None |
+| `OXIDICOM_DEV_SLEEP` | Makes _oxidicom_ slow on purpose, so that a developer can watch the count. Do not use it in production. | No delay |
 
-## Scaling
+The source of this table is [src/settings.rs](https://github.com/FNNDSC/oxidicom/blob/master/src/settings.rs).
 
-Large amounts of incoming data can be handled by horizontally scaling _oxidicom_.
-It is easy to increase its number of replicas. However, the task queue for
-registering the data to _CUBE_ will fill up. If you try to increase the number of
-_CUBE_ celery workers, then the PostgreSQL database will get strained.
+## An example {#example}
 
-## Failure Modes
+This starts version 3.1.0 beside a CUBE that runs in Docker. Change the network, the addresses, the volume and the user to those of your CUBE:
 
-_oxidicom_ is designed to be fault-tolerant. For instance, an error with an individual
-DICOM instance does not terminate the association (meaning, subsequent DICOM
-instances will still have the chance to be received).
+```shell
+docker run -d --name oxidicom --network chris --user 1001:0 \
+  -p 11111:11111 -v chris_files:/data \
+  -e OXIDICOM_FILES_ROOT=/data \
+  -e OXIDICOM_AMQP_ADDRESS=amqp://queue:5672 \
+  -e OXIDICOM_QUEUE_NAME=pacs \
+  -e OXIDICOM_NATS_ADDRESS=nats:4222 \
+  -e OXIDICOM_SCP_AET=ChRIS \
+  -e RUST_LOG=oxidicom=warn \
+  ghcr.io/fnndsc/oxidicom:3.1.0
+```
 
-No assumptions are made about the PACS being well-behaved. _oxidicom_ does not care
-if the PACS sends illegal data (e.g. the wrong number of DICOM instances for a series).
+Start the queue and NATS first. _oxidicom_ stops if it cannot find NATS.
 
-Receiving the same DICOM data more than once will overwrite the existing file in storage,
-and another task to register the series will be sent to _CUBE_'s celery workers. _CUBE_'s
-workers are going to throw an error when this happens. The overall behavior is idempotent.
+## Performance tuning {#performance-tuning}
 
-### Observability
+[Inside oxidicom](./architecture.mdx) shows the parts that these settings change.
 
-`oxidicom` exports traces to OpenTelemetry collector. There is a span for the association
-(TCP connection from PACS server to send us DICOM objects).
+- **The archive waits to connect.** Increase `OXIDICOM_LISTENER_THREADS`. Each listener serves one connection, for as long as it lasts.
+- **The disk is slow.** Images wait in memory. Give the container more, or use a faster disk.
 
+### Message frequency {#message-frequency}
+
+To send the count less often, increase `OXIDICOM_PROGRESS_INTERVAL`. CUBE and the screens that are watching then have less to do.
+
+## Scaling {#scaling}
+
+You can run several copies of _oxidicom_. In the Helm chart, this is `pfdcm.listener.replicas`. The next limit is then CUBE, which has to record everything that they receive. More workers for the `pacs` queue help, until the database has as much as it can do.
+
+## Failure modes {#failure-modes}
+
+| What happens | What _oxidicom_ does |
+|---|---|
+| One image is bad, or cannot be written | Reports it, and goes on with the others |
+| The archive sends more or fewer images than it said | Accepts what comes |
+| The connection breaks | Keeps what has arrived, and sends it to CUBE as a series |
+| The same image comes again | Writes over the first. CUBE then refuses to add the series a second time. |
+| The queue stops while _oxidicom_ runs | Still receives and writes images, but may never tell CUBE. **Restart _oxidicom_ when the queue is back**, and send again what was missed. |
+
+[If something goes wrong](./index.mdx#trouble) tells how to recognise these.
+
+### Observability {#observability}
+
+_oxidicom_ sends traces to an OpenTelemetry collector, if there is one. There is one span for each connection from an archive, with the archive's name and address.

@@ -1,0 +1,52 @@
+---
+description: The three parts of oxidicom, what happens to each image, and how CUBE learns that a series is complete.
+title: Inside oxidicom
+sidebar_position: 1
+---
+
+import {Picture} from '@site/src/components/Picture';
+import Inside from '@site/static/img/oxidicom/inside.svg';
+import Messages from '@site/static/img/oxidicom/messages.svg';
+
+# Inside oxidicom
+
+This page is for people who run a busy _oxidicom_, or want to change it. For what it does and how to set it up, start at [oxidicom](./index.mdx).
+
+<Picture caption="The parts of oxidicom. Each passes its work on and does not wait for the next, so a slow disk does not hold up the archive.">
+  <Inside />
+</Picture>
+
+## What happens to an image {#image}
+
+1. The archive opens a connection, which DICOM calls an *association*. A **listener** takes it, and keeps it until the archive hangs up. The listeners have the number of connections that they can serve at once.
+2. The listener reads an image, answers "received", and passes it on.
+3. _oxidicom_ reads the patient, study and series from the image, and works out [its folder](./index.mdx#folders). If it cannot, it reports an error and goes on to the next image.
+4. A **writer** puts the image on the disk.
+5. The **notifier** adds one to the count for that series, and sends the count to NATS.
+
+Images wait in memory until they are written. If the disk is much slower than the network, _oxidicom_ uses more memory.
+
+## How the count is sent {#count}
+
+A series can have hundreds of images, so _oxidicom_ does not report every one. It always sends the first count, the last one and the word "done". Between them, it sends a count at most twice a second. You can [change this](./deployment.md#message-frequency).
+
+<Picture caption="What oxidicom sent for a series of 20 images, in a test. The images arrived in about two seconds.">
+  <Messages />
+</Picture>
+
+[LONK](./lonk.mdx) describes the messages.
+
+## When a series is complete {#complete}
+
+DICOM has no signal for "this series is complete". _oxidicom_ uses the end of the connection instead:
+
+1. The archive hangs up, or the connection breaks.
+2. _oxidicom_ waits until every image is on the disk.
+3. For each series that came over the connection, it puts one task in CUBE's queue. The task has the folder, the number of images, and what the scanner wrote about the patient and the scan.
+4. A worker of CUBE takes the task. It counts the files in the folder, and adds the series to the record if the number is right.
+
+This has three effects:
+
+- **Nothing can be used before the connection ends**, even if all its images have arrived.
+- **A broken connection still counts.** If it breaks after 5 images of 200, _ChRIS_ has a series with 5 images.
+- **Each series should come over one connection.** If the archive divides a series between two, CUBE gets two tasks, each with a part of the number, and the series ends up incomplete or missing.

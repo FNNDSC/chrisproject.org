@@ -1,0 +1,128 @@
+---
+description: oxidicom receives the scans that a hospital's archive sends, and puts them in ChRIS. How to set it up, connect an archive, and find out what went wrong.
+title: oxidicom
+---
+
+import {Picture} from '@site/src/components/Picture';
+import Overview from '@site/static/img/oxidicom/overview.svg';
+import Folders from '@site/static/img/oxidicom/folders.svg';
+import Names from '@site/static/img/oxidicom/names.svg';
+
+# oxidicom, the receiver for scans
+
+When a hospital's archive sends scans to _ChRIS_, _oxidicom_ takes them in. It puts every image in the right folder, and tells _ChRIS_ what has arrived.
+
+You need this page if you run a _ChRIS_ and want to connect it to an archive, also called a **PACS**. To find scans and bring them in, read [Images from a PACS](../use/pacs.mdx) instead. You will never meet _oxidicom_ there, because it works out of sight.
+
+## What it does {#what-it-does}
+
+<Picture caption="oxidicom at work. The archive calls it. It never calls the archive.">
+  <Overview />
+</Picture>
+
+1. The archive connects to _oxidicom_ and sends images.
+2. _oxidicom_ writes each image to the storage of _ChRIS_, under `SERVICES/PACS`.
+3. While they arrive, it reports how many there are. You see the count on your screen.
+4. When the archive has finished, _oxidicom_ asks CUBE to add each series to its record. Now you can use it.
+
+_oxidicom_ does not look for scans or ask for them. Its partner **pfdcm** does that. [How scans arrive from a hospital](../about/architecture.mdx#scans) shows the two together.
+
+## Where the images go {#folders}
+
+_oxidicom_ reads what the scanner wrote in each image, and makes the folders from it.
+
+<Picture caption="The folders for one series, from a test with an invented patient.">
+  <Folders />
+</Picture>
+
+- Spaces and signs in a name become `_`. Letters, digits, dots and hyphens stay.
+- The short code at the end of the series folder comes from the series' own ID, so two series with the same description do not mix.
+- If an image has no description or number, the folder says so, with a word such as `SeriesDescription` in its place.
+
+Five things must be in every image: the patient ID, the study date, and the IDs of the study, the series and the image. An image without one of them is not stored.
+
+:::caution
+
+The names of these folders contain the patient's name and date of birth. Only the administrator and the members of the group `pacs_users` can open them. [Groups](../admin/groups.md) explains how to add someone.
+
+:::
+
+## Set it up {#set-up}
+
+| Your _ChRIS_ | What to do |
+|---|---|
+| [miniChRIS](../run/minichris/how-to.md#use-the-pacs-services), on a laptop | Start it with `--profile pacs`. You also get Orthanc, a small archive to practise with. |
+| [The Helm chart](../run/helm.md), on a cluster | Set `pfdcm.enabled` to `true`. This starts pfdcm and _oxidicom_. The settings of _oxidicom_ are under `pfdcm.listener`. |
+| Something else | Run the container `ghcr.io/fnndsc/oxidicom`, with the [settings](./deployment.md) for it. |
+
+_oxidicom_ writes to an ordinary folder. Your _ChRIS_ must keep its files on a shared disk, not in S3 or Swift.
+
+## Connect an archive {#connect}
+
+Three programs take part, and they find each other by name. Most trouble comes from a name that is different in two places.
+
+<Picture caption="What must be the same. DEMOPACS stands for the name of your archive.">
+  <Names />
+</Picture>
+
+1. **Ask the people who run the archive** for its name (they call it the *AE title*), its address and its port.
+2. **Describe the archive to pfdcm**, under that same name. In miniChRIS, this is the file `pfdcm-services/pacs.json`.
+3. **Ask them to add _ChRIS_ to the archive**, as a place that it may send to. Give them three things: the name `ChRIS`, the address of your server, and the port `11111`.
+4. **Open the network** from the archive to that port. The archive makes this connection, so it has to be allowed in that direction.
+
+On a cluster, the port is only open inside the cluster at first. To let an archive outside reach it, change `pfdcm.listener.service.type`, or set `pfdcm.listener.hostPort`.
+
+## Check that it works {#check}
+
+First ask _oxidicom_ if it is there. The command `echoscu` is part of DCMTK. Run it on a computer that should be able to reach _oxidicom_:
+
+```shell
+echoscu -v -aec ChRIS your-server 11111
+```
+
+The answer should contain `Received Echo Response (Success)`.
+
+Then bring in one small series, as in [Images from a PACS](../use/pacs.mdx). When it has finished, look for it:
+
+```shell
+ls /SERVICES/PACS
+```
+
+## If something goes wrong {#trouble}
+
+| What you see | Why | What to do |
+|---|---|---|
+| Nothing arrives, and the [log](#trouble) of _oxidicom_ shows nothing | The archive does not know `ChRIS`, has the wrong address, or is stopped by a firewall | Compare the names in [the picture](#connect), and try `echoscu` from the archive's side of the network |
+| Images arrive, but the count stays at nothing | pfdcm has another name for the archive than the archive has for itself | Use the same name in both |
+| The count finishes, but the series does not appear in _ChRIS_ | CUBE was not told, or refused it | Check that `OXIDICOM_QUEUE_NAME` is `pacs`. Then read the log of the worker that handles the `pacs` queue. |
+| `does not have the required tag` | An image has no patient ID, study date or other [necessary item](#folders) | Correct it in the archive, and send it again |
+| `failed to create directory` | _oxidicom_ may not write to the storage | Correct the permissions, and send the series again |
+| Scans stop appearing after the queue was restarted | _oxidicom_ still stores images, but has stopped telling CUBE | Restart _oxidicom_, and send again what was missed |
+
+**To see more in the log**, set `RUST_LOG` to `oxidicom=info`, or `pfdcm.listener.config.logging` in the Helm chart. _oxidicom_ then writes a line for every image. These lines contain the names of patients, so set it back to `oxidicom=warn` when you have finished.
+
+**The archive cannot tell you about these.** _oxidicom_ answers "received" when an image arrives, before it is on the disk. If writing it fails, the archive still believes that all is well. The failure is in the log of _oxidicom_ and on the screen of the person who asked for the scan.
+
+**A series can be added only once.** If the archive sends one again, CUBE keeps the first and refuses the second. This is also true if the first one was incomplete. The administrator, `chris`, must then delete it before you bring it in again. Find its number and delete it through the API:
+
+```shell
+curl -u chris 'https://your-chris/api/v1/pacs/series/search/?SeriesInstanceUID=1.2.345.67890'
+curl -u chris -X DELETE https://your-chris/api/v1/pacs/series/12/
+```
+
+This deletes the images of the series from _ChRIS_, but not from the archive.
+
+## Keep it safe {#safety}
+
+_oxidicom_ accepts scans from anyone who can reach its port. It does not ask for a password, it does not check the name of the sender, and the connection is not encrypted. This is usual for DICOM inside a hospital, and it means that the network has to be the lock:
+
+- Allow only the archive to reach port 11111.
+- Never open that port to the internet.
+
+## More {#more}
+
+- [Inside oxidicom](./architecture.mdx): its parts, and what happens to an image
+- [Settings](./deployment.md): every setting, and how to make it faster
+- [LONK](./lonk.mdx) and [LONK-WS](./lonk-ws.mdx): its messages, for developers
+
+_oxidicom_ is free and open. The code, in Rust, is at [FNNDSC/oxidicom](https://github.com/FNNDSC/oxidicom).

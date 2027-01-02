@@ -18,6 +18,7 @@ const PROGRAMS = new Map(
     curl: ["curl", "curl"],
     docker: ["docker", "Docker"],
     "docker-compose": ["docker", "Docker"],
+    echoscu: ["dcmtk", "DCMTK"],
     gh: ["gh", "gh"],
     git: ["git", "git"],
     helm: ["helm", "Helm"],
