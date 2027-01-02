@@ -1,19 +1,17 @@
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
-import type React from "react";
 import styles from "./styles.module.css";
 
 type FeatureItem = {
   title: string;
   description: JSX.Element;
-  Svg?: React.ComponentType<React.ComponentProps<"svg">>;
-  picture?: string;
+  picture: string;
 };
 
 const FeatureList: FeatureItem[] = [
   {
     title: "There may be a plugin for that",
-    picture: "/img/website/illus_data.png",
+    picture: "/img/landing/plugin-for-that.svg",
     description: (
       <>
         <em>ChRIS</em> has more than 150 plugins. They convert DICOM, remove
@@ -25,7 +23,7 @@ const FeatureList: FeatureItem[] = [
   },
   {
     title: "Bring your own program",
-    picture: "/img/website/illus_collaborate.png",
+    picture: "/img/landing/bring-your-own.svg",
     description: (
       <>
         If your program reads files and writes files, it can be a plugin. Start
@@ -36,8 +34,7 @@ const FeatureList: FeatureItem[] = [
   },
   {
     title: "Runs where your data is",
-    Svg: require("@site/static/img/3rdparty/cncf-distribution-icon-color.svg")
-      .default,
+    picture: "/img/landing/runs-where-data-is.svg",
     description: (
       <>
         Start it on a <Link to="/docs/run/minichris">laptop</Link>, in the{" "}
@@ -49,16 +46,12 @@ const FeatureList: FeatureItem[] = [
   },
 ];
 
-function Feature({ title, Svg, description, picture }: FeatureItem) {
+function Feature({ title, description, picture }: FeatureItem) {
   return (
     <div className={clsx("col col--4")}>
       <div className="text--center">
         <div className={styles.featurePicContainer}>
-          {Svg ? (
-            <Svg className={styles.featurePic} role="img" />
-          ) : (
-            <img src={picture} className={styles.featurePic} alt="" />
-          )}
+          <img src={picture} className={styles.featurePic} alt="" />
         </div>
       </div>
       <div className="text--center padding-horiz--md">
