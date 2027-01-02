@@ -67,7 +67,7 @@ function SecondSection() {
           </div>
           <div className="col col--6">
             <div>
-              <img src="/img/website/illus_containerize.png" alt="" />
+              <img src="/img/landing/no-installing.svg" alt="" />
             </div>
           </div>
         </div>
