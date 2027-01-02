@@ -5,11 +5,37 @@ description: How to run an analysis program in ChRIS, follow it while it runs, a
 
 # Run a plugin
 
-## Find the plugin
+Not sure which plugin you need? [Plugins by purpose](./catalog.md) sorts them by what they do.
 
-`ls /bin` lists the plugins on your server. [Plugins by purpose](./catalog.md) sorts them by what they do.
+You can run a plugin with buttons or by typing. Both do the same thing, and you can change from one to the other at any time.
 
-To read about one before you run it:
+## Run it with buttons {#buttons}
+
+1. Press **FILES**, and go to the folder that holds the folder with your images.
+2. Click the name of your image folder once, so that its row lights up. (A double-click opens the folder instead.)
+3. Press **PROCESS**, in the column of buttons to the right of the list. If you do not see the buttons, click the narrow bright bar at the right edge.
+
+A list called **CATALOGUE** opens next to your files. It holds every plugin and pipeline on your server, and the line above it tells you what the program will work on.
+
+![ARGUS with a folder called brain01 selected on the left, and the catalogue on the right with the plugin pl-dcm2niix selected and a RUN button](/img/argus/process-plugin.png)
+
+4. Click the plugin you want.
+5. Press **RUN**.
+6. Type a title for the new analysis, and press Enter. **ABANDON** stops here, and nothing runs.
+
+### Change its settings {#settings}
+
+Before you press **RUN**, click the round gear in front of the plugin's name. Its settings open as a form, each with its usual value and a short explanation. Fill in only what you want to change. Then press **CLOSE**, click the plugin again and press **RUN**. _ChRIS_ keeps what you filled in.
+
+While you do this, look at the box above the form. It shows the command that **RUN** will run, and it is the same command you could type yourself.
+
+### See it run {#see-it-run}
+
+The top of the page says **1 RUNNING**. Press **RUNS** to see your analyses, and **OPEN** to look inside one.
+
+## Run it by typing {#typing}
+
+`ls /bin` lists the plugins on your server. To read about one before you run it:
 
 ```shell
 pl-dcm2niix --readme
@@ -17,8 +43,6 @@ pl-dcm2niix --parameters
 ```
 
 `--readme` shows its manual, and `--parameters` lists its settings.
-
-## Run it
 
 Go to the folder with your images, and type the name of the plugin:
 
@@ -69,7 +93,9 @@ You do not have to wait. A plugin keeps running when you close the browser.
 
 ## Run another plugin on the result
 
-Go to the output of a step and run the next plugin there. It joins the same analysis:
+Open the analysis and click a step. A box with facts about the step appears. Press **PROCESS** in that box, and choose the next plugin as before. It works on the result of that step and joins the same analysis.
+
+To do the same by typing, go to the output of the step and run the next plugin there:
 
 ```shell
 cd ~/feeds/feed_1/pl-dircopy_1/pl-dcm2niix_2/data
@@ -80,7 +106,7 @@ If you go back to an earlier step and run something else, the analysis branches.
 
 ## Follow a run
 
-Press **ANALYSES** on the dashboard and open the analysis. It shows each step, its state and its log. In the console:
+Press **RUNS** and open the analysis. It shows each step, its state and its log. In the console:
 
 ```shell
 feed tree 1                                      # all steps and their states
@@ -98,6 +124,8 @@ cat /proc/jobs/feed_1/pl-dcm2niix_2/log          # what the program printed
 | `cancelled` | Somebody stopped it, or a step before it failed |
 
 ## Stop a run
+
+There is no button for this yet. In the console:
 
 ```shell
 rm /proc/jobs/feed_1/pl-dcm2niix_2

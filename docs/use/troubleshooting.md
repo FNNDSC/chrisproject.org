@@ -44,7 +44,7 @@ Look in the `data` folder of the last step, and not in the folder above it. If `
 
 ## My upload stopped
 
-Keep the browser page open until the last file has arrived. For many files, use [chell](./chell.md), which sends several at a time. If an upload stopped, compare the number of files with `ls | wc -l`, and upload again what is missing.
+Keep the browser page open until the last file has arrived. For many files, use [chell](./chell.md), which sends several at a time. If an upload stopped, compare the number of files with `ls -1 | wc -l`, and upload again what is missing.
 
 ## The image does not open
 

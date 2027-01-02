@@ -36,10 +36,10 @@ cd ~/uploads/brain01
 Check that all of them arrived:
 
 ```shell
-ls | wc -l
+ls -1 | wc -l
 ```
 
-The answer should be 192.
+The answer should be 192. (The option is the number one: one file on each line.)
 
 ## 3. Look at it first
 
@@ -54,6 +54,8 @@ The dot means "this folder". The scan opens as a stack of slices that you can sc
 ```shell
 pl-dcm2niix -z y -- feed_title="Brain 01"
 ```
+
+You can also [do this with buttons](../use/run-a-plugin.mdx#buttons).
 
 `pl-dcm2niix` is the converter. `-z y` makes the result a compressed file, which is smaller. The last part gives the analysis a title.
 

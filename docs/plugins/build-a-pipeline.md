@@ -62,6 +62,6 @@ cd ~/feeds/feed_1/pl-dircopy_1
 pipeline run "DICOM to FreeSurfer"
 ```
 
-The folder is the step of an analysis that holds your DICOM files. See [Use a pipeline](../use/pipelines.md#run-it).
+The folder is the step of an analysis that holds your DICOM files. See [Use a pipeline](../use/pipelines.md#typing).
 
 For more examples, see the [pipelines in the public index](https://github.com/FNNDSC/chris-plugins/tree/main/pipelines). To share yours, open a pull request there.
