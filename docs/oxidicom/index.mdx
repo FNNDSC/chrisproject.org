@@ -6,7 +6,7 @@ title: oxidicom
 import {Picture} from '@site/src/components/Picture';
 import Overview from '@site/static/img/oxidicom/overview.svg';
 import Folders from '@site/static/img/oxidicom/folders.svg';
-import Names from '@site/static/img/oxidicom/names.svg';
+import Connect from '@site/static/img/oxidicom/connect.svg';
 
 # oxidicom, the receiver for scans
 
@@ -59,16 +59,17 @@ _oxidicom_ writes to an ordinary folder. Your _ChRIS_ must keep its files on a s
 
 ## Connect an archive {#connect}
 
-Three programs take part, and they find each other by name. Most trouble comes from a name that is different in two places.
+Your _ChRIS_ asks the archive for a scan. The archive does not answer on the same line: it looks up the address of your _ChRIS_ in its own list, and sends the scan there. So each side needs the address of the other.
 
-<Picture caption="What must be the same. DEMOPACS stands for the name of your archive.">
-  <Names />
+<Picture caption="Each side needs the other's address. The values are examples, except the name ChRIS and the port 11111, which are the usual ones.">
+  <Connect />
 </Picture>
 
-1. **Ask the people who run the archive** for its name (they call it the *AE title*), its address and its port.
-2. **Describe the archive to pfdcm**, under that same name. In miniChRIS, this is the file `pfdcm-services/pacs.json`.
-3. **Ask them to add _ChRIS_ to the archive**, as a place that it may send to. Give them three things: the name `ChRIS`, the address of your server, and the port `11111`.
-4. **Open the network** from the archive to that port. The archive makes this connection, so it has to be allowed in that direction.
+1. **Write down the archive in pfdcm**, the part of _ChRIS_ that asks for scans. The people who run the archive can tell you its name (they call it the *AE title*), its address and its port. In miniChRIS, they go in the file `pfdcm-services/pacs.json`.
+2. **Ask those people to add your _ChRIS_ to the archive**, as a place that it may send to. Give them the name `ChRIS`, the address of your server, and the port `11111`.
+3. **Open the network** from the archive to that port. The archive makes this connection, so a firewall has to allow it in that direction.
+
+Write the names exactly the same on both sides, capitals too. If the first card is wrong, your _ChRIS_ cannot ask. If the second is wrong, you can find a scan but it never arrives.
 
 On a cluster, the port is only open inside the cluster at first. To let an archive outside reach it, change `pfdcm.listener.service.type`, or set `pfdcm.listener.hostPort`.
 
@@ -92,7 +93,7 @@ ls /SERVICES/PACS
 
 | What you see | Why | What to do |
 |---|---|---|
-| Nothing arrives, and the [log](#trouble) of _oxidicom_ shows nothing | The archive does not know `ChRIS`, has the wrong address, or is stopped by a firewall | Compare the names in [the picture](#connect), and try `echoscu` from the archive's side of the network |
+| Nothing arrives, and the [log](#trouble) of _oxidicom_ shows nothing | The archive does not know `ChRIS`, has the wrong address, or is stopped by a firewall | Check the second and third step in [Connect an archive](#connect), and try `echoscu` from the archive's side of the network |
 | Images arrive, but the count stays at nothing | pfdcm has another name for the archive than the archive has for itself | Use the same name in both |
 | The count finishes, but the series does not appear in _ChRIS_ | CUBE was not told, or refused it | Check that `OXIDICOM_QUEUE_NAME` is `pacs`. Then read the log of the worker that handles the `pacs` queue. |
 | `does not have the required tag` | An image has no patient ID, study date or other [necessary item](#folders) | Correct it in the archive, and send it again |
