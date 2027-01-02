@@ -1,42 +1,23 @@
-/* The words, and the film beside them as large as it can be. */
-.stage {
-  display: grid;
-  grid-template-columns: minmax(18rem, 2fr) minmax(0, 5fr);
-  gap: 2.5rem;
-  align-items: center;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 2rem;
+.jumboVideo {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  min-width: 100%;
+  min-height: 100%;
+  transform: translate(-50%, -50%);
 }
 
-.film {
-  display: block;
+.jumboVideoShade {
+  position: absolute;
   width: 100%;
-  height: auto;
-  background-color: black;
-  border: 1px solid #2f619c;
-  border-radius: 8px;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.33) !important;
+  transform: translate(-50%, -50%);
+  top: 50%;
+  left: 50%;
 }
 
-.figure {
-  margin: 0;
-}
-
-.credit {
-  margin-top: 0.5rem;
-  font-size: 0.75rem;
-  color: #b8c4d0;
-}
-
-.credit a {
-  color: inherit;
-  text-decoration: underline;
-}
-
-@media screen and (max-width: 996px) {
-  .stage {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-    padding: 0;
-  }
+.jumboContent {
+  z-index: 1;
 }

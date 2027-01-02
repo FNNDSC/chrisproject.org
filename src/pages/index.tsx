@@ -1,11 +1,10 @@
 import Link from "@docusaurus/Link";
+import ArgusTour from "@site/src/components/ArgusTour";
 import FnndscLogo from "@site/src/components/FnndscLogo";
 import HomepageFeatures from "@site/src/components/HomepageFeatures";
 import VideoJumbotron from "@site/src/components/VideoJumbotron";
 import Layout from "@theme/Layout";
 import clsx from "clsx";
-import Zoom from "react-medium-image-zoom";
-import "react-medium-image-zoom/dist/styles.css";
 import "./fixme.css";
 import styles from "./index.module.css";
 
@@ -80,40 +79,25 @@ function SecondSection() {
 function ThirdSection() {
   return (
     <div className={`${styles.paddedSection} ${styles.blueBackground}`}>
-      <div className="container">
-        <div className="row">
-          <div className="col col--1">{/*  empty space  */}</div>
-          <div className="col col--4">
-            <div>
-              <h2>One screen for the whole job</h2>
-              <p>
-                Upload a scan, run a program, look at the result and share it,
-                all in one web page called ARGUS.
-              </p>
-              <p>
-                <Link className={styles.lightLink} to="/docs/use/argus">
-                  Take the tour
-                </Link>
-                {" or "}
-                <Link
-                  className={styles.lightLink}
-                  to="/docs/tutorials/dicom-to-nifti"
-                >
-                  follow a first tutorial
-                </Link>
-              </p>
-            </div>
-          </div>
-          <div className="col col--6">
-            <Zoom classDialog="dark-zoom">
-              <img
-                src="/img/argus/dashboard.png"
-                alt="The ARGUS dashboard, with tiles for files, analyses and the PACS"
-              />
-            </Zoom>
-          </div>
-        </div>
-      </div>
+      <ArgusTour>
+        <h2>One screen for the whole job</h2>
+        <p>
+          Upload a scan, run a program, look at the result and share it, all in
+          one web page called ARGUS.
+        </p>
+        <p>
+          <Link className={styles.lightLink} to="/docs/use/argus">
+            Take the tour
+          </Link>
+          {" or "}
+          <Link
+            className={styles.lightLink}
+            to="/docs/tutorials/dicom-to-nifti"
+          >
+            follow a first tutorial
+          </Link>
+        </p>
+      </ArgusTour>
     </div>
   );
 }
