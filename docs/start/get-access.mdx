@@ -1,0 +1,55 @@
+---
+title: Get access
+description: Three ways to use ChRIS. Sign in to the public server, run it on your laptop, or use the one at your institution.
+---
+
+# Get access
+
+| | Good for | You need |
+|---|---|---|
+| [Public _ChRIS_](#public) | trying _ChRIS_ with open data | an account, which you ask for |
+| [Your own computer](#laptop) | trying everything, with no account | Docker, and some comfort with a terminal |
+| [Your institution](#institution) | real work, and patient data if your institution allows it | an account from the people who run it |
+
+## Public _ChRIS_ {#public}
+
+Open **https://porter.chrisproject.org** and sign in with your user name and password.
+
+![The sign-in page: a user name, a password and a LOG IN button](/img/argus/login.png)
+
+<Fig caption="Signing in. The same account works in the browser and in a terminal.">
+  <Row>
+    <Card tone="you" title="You">User name and password</Card>
+    <Arrow />
+    <Card tone="mise" title="The sign-in page">porter.chrisproject.org</Card>
+    <Arrow />
+    <Group tone="mise" title="Your session">
+      <Card tone="mise" title="ARGUS">In the browser</Card>
+      <Card tone="mise" title="chell">In a terminal</Card>
+    </Group>
+    <Arrow />
+    <Card tone="chris" title="ChRIS">Your files and analyses</Card>
+  </Row>
+</Fig>
+
+There is no sign-up form. To get an account, write to [Newborn_FNNDSCdev-dl@childrens.harvard.edu](mailto:Newborn_FNNDSCdev-dl@childrens.harvard.edu). Say who you are, where you work or study, and what you would like to try.
+
+The public server is small: two processors and 8 GB of memory for everyone together. Use it to learn _ChRIS_ and to look at the plugins. Large programs such as FreeSurfer do not fit on it.
+
+:::danger[No patient data]
+
+Never upload patient data to the public _ChRIS_. Read [What you may upload](./your-data.md) first.
+
+:::
+
+## On your own computer {#laptop}
+
+**miniChRIS** is a complete _ChRIS_ that starts with one command and stays on your computer. It includes the same web interface. See [On a laptop: miniChRIS](../run/minichris.md).
+
+## At your institution {#institution}
+
+If your hospital or university runs _ChRIS_, use its address and the account its administrators give you. These pages apply there too. The plugins on offer, and the rules about data, are theirs.
+
+To set one up, see [Run your own ChRIS](../run/index.md).
+
+Next: [A tour of ARGUS](../use/argus.mdx).

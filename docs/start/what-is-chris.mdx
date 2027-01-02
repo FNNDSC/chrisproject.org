@@ -1,0 +1,70 @@
+---
+title: What ChRIS is
+description: A two-minute explanation of ChRIS for researchers and clinicians, with no computing background needed.
+---
+
+# What _ChRIS_ is
+
+Much of the best software for medical images is free, and hard to use. Each program has its own installation, its own commands and its own idea of how files should be arranged. Months later it can be hard to say which version produced a result.
+
+_ChRIS_ takes that work away. Somebody installs _ChRIS_ once, on a server. After that, everybody uses it from a web browser:
+
+<Fig caption="ChRIS in one picture. You work in the browser; the server does the computing and keeps the results.">
+  <Row>
+    <Card tone="you" title="You">Work in a browser</Card>
+    <Arrow label="images in" />
+    <Group tone="chris" title="ChRIS, on a server">
+      <Card tone="chris" title="Files">Yours, and those shared with you</Card>
+      <Arrow />
+      <Card tone="app" title="Plugins">Programs, ready to run</Card>
+      <Arrow />
+      <Card tone="chris" title="Record">Every step and its settings</Card>
+    </Group>
+    <Arrow label="results out" />
+    <Card tone="you" title="Results">View, download, share</Card>
+  </Row>
+</Fig>
+
+## Three words to know
+
+**Plugin.** A program that _ChRIS_ can run, such as FreeSurfer or a DICOM converter. Each plugin is packed in a container with everything it needs, so nobody has to install it and it behaves the same everywhere.
+
+**Feed.** One analysis, from the images you started with to the last result. The web interface calls them *analyses*.
+
+**Pipeline.** Several plugins joined together and saved under a name, so the whole chain runs as one step.
+
+## What a feed looks like
+
+A feed is a tree. It starts with your data. Each plugin you run adds a step, and you can run several plugins on the same result:
+
+<Fig caption="A feed. Each step keeps its own output, so you can go back to any of them.">
+  <Row>
+    <Card tone="you" title="Your scan">DICOM files</Card>
+    <Arrow />
+    <Card tone="app" title="Convert">DICOM to NIfTI</Card>
+    <Arrow />
+    <div style={{flex: 1, display: 'flex', flexDirection: 'column', gap: '0.75rem'}}>
+      <Card tone="app" title="Segment">Label the parts of the brain</Card>
+      <Card tone="app" title="Make pictures">One image for each slice</Card>
+    </div>
+    <Arrow />
+    <Card tone="chris" title="Results">Kept with the settings that made them</Card>
+  </Row>
+</Fig>
+
+Nothing is overwritten. If you run a step again with other settings, you get a second branch, and both stay.
+
+## What it is good for
+
+- **You want an answer, and not an installation.** Run a published program on your images without setting it up.
+- **You have to show how a result was made.** The feed records the plugin, its version and its settings.
+- **You want other people to use your program.** Pack it as a plugin once, and everyone with a _ChRIS_ can run it.
+- **The images may not leave the building.** A hospital can run its own _ChRIS_ beside its image archive.
+
+It has been used this way in a hospital: [Who uses ChRIS](../about/who-uses-chris.md) describes a published study of a measurement tool in live clinical use.
+
+## What it is not
+
+_ChRIS_ is not a medical device, and it does not check whether a plugin is right for your patient or your study. It runs the plugin you choose and records what happened. _ChRIS_ is also not a hospital image archive (a PACS), although it can [fetch images from one](../use/pacs.mdx).
+
+Next: [Get access](./get-access.mdx).

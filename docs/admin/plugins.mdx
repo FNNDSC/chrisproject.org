@@ -1,0 +1,81 @@
+---
+title: Plugins
+description: How an administrator adds plugins to a ChRIS server, many at once if needed, changes their limits, and removes one safely.
+---
+
+# Plugins
+
+People can only run the plugins that an administrator has added.
+
+## Add one plugin {#add}
+
+See [Register a plugin](../plugins/register/index.md). If the plugin is on the public _ChRIS_, this is enough:
+
+```shell
+sudo plugin add pl-mri-preview
+```
+
+_ChRIS_ does not check what a plugin does. It runs with the data that people give it, so add only plugins from people you trust.
+
+## Add many plugins {#many}
+
+`plugin sync` compares your server with the [public index](https://github.com/FNNDSC/chris-plugins) and adds what is missing. Look at the plan first:
+
+```shell
+plugin sync --plan
+sudo plugin sync
+```
+
+The second command shows the plan again and asks before it starts. It adds about 170 plugins, in a minute or two. It does not download their images; that happens when somebody first runs one. It never changes or deletes a plugin you already have.
+
+To choose the plugins yourself, put them in a text file. Write one on each line: its address on another _ChRIS_, a space, and the name of the compute resource.
+
+```text title="plugins.txt"
+https://cube.chrisproject.org/api/v1/plugins/16/ host
+https://cube.chrisproject.org/api/v1/plugins/145/ host
+```
+
+On [the administration page](./index.mdx#where), press **Plugins**, then **Add plugins from file**. Afterwards it lists the plugins that it added and those that failed.
+
+## Update a plugin {#update}
+
+Add the new version as if it were a new plugin. The old one stays, and both can be used. This is on purpose: a pipeline names an exact version, and an old analysis still says what made it.
+
+A version that is registered cannot be registered again. If you change a plugin, give it a new version number.
+
+## Give a plugin more memory {#limits}
+
+A plugin that stops with `OOMKilled` needed more memory than it got. Raise its minimum. There is [no command for this in `chell` yet](./chell.md#missing-in-chell), so use the API. You need the plugin's number, from `plugin list --table`. For number 7:
+
+```shell
+curl -u admin -X PUT https://cube.example.org/chris-admin/api/v1/7/ \
+    -H 'Accept: application/json' \
+    -H 'Content-Type: application/json' \
+    -d '{"compute_names": "host", "min_memory_limit": "4096Mi"}'
+```
+
+- **`compute_names` replaces the whole list.** Write all the compute resources that the plugin should have, separated by commas.
+- `min_cpu_limit` works the same way: `"2000m"` is two processors.
+- _ChRIS_ does not check that the minimum is below the maximum. Check it yourself.
+
+The change holds for steps that people start after it.
+
+## Remove a plugin {#remove}
+
+:::danger[This deletes other people's results]
+
+When you delete a plugin, _ChRIS_ deletes every result that anybody made with that version, and every later step that started from those results. It also cuts short each [pipeline](./pipelines.md#broken) that uses it. You cannot undo it.
+
+:::
+
+So do not delete a plugin to repair it, or because there is a newer version. Leave the old one. To repair a description, register the plugin again under a new version number.
+
+If a plugin must go, for example because it is not safe:
+
+1. On the administration page, press **Plugins** and then the plugin.
+2. Press **Delete**. _ChRIS_ shows what will go, and deletes nothing yet.
+3. Look at **Plugin instances**. That is the number of steps that will go from everybody's analyses, the later steps included.
+4. If the number is not zero, go back and talk to the people first. They can download what they need.
+5. Press **Yes, I'm sure**.
+
+![The question before a plugin is deleted. Five plugin instances will go with it](/img/admin/delete-plugin.png)

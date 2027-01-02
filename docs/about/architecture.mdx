@@ -1,0 +1,139 @@
+---
+title: How ChRIS is built
+description: The parts of ChRIS today, in pictures. What each part does, how a plugin runs, how scans arrive from a hospital, and where files are kept.
+hide_table_of_contents: true
+---
+
+import {Picture} from '@site/src/components/Picture';
+import Whole from '@site/static/img/architecture/whole.svg';
+import InsideCube from '@site/static/img/architecture/inside-cube.svg';
+import Networks from '@site/static/img/architecture/networks.svg';
+import Scans from '@site/static/img/architecture/scans.svg';
+import ByItself from '@site/static/img/architecture/by-itself.svg';
+import Files from '@site/static/img/architecture/files.svg';
+
+# How ChRIS is built
+
+You can use _ChRIS_ without knowing any of this. Read on if you are curious, or if you will run a _ChRIS_ at your own hospital or laboratory.
+
+## The whole of it
+
+<Picture caption="ChRIS today. Blue arrows are requests. Orange arrows are files on the move.">
+  <Whole />
+</Picture>
+
+**CUBE**, in the middle, is the _ChRIS_ server. It knows every person, every analysis and every file. It does not run your programs, and it does not receive scans. Other parts do that, and CUBE directs them.
+
+| Part | What it does | Do you need it? |
+|---|---|---|
+| **ARGUS** and **chell** | What you see: one in a browser, the other in a terminal | One way in, at least |
+| **mise** | The layer under both of them, which speaks to CUBE | Yes, for ARGUS and chell |
+| **CUBE** | Keeps the record and directs the work | Yes |
+| **pfcon** | Starts plugins where the computing is | Yes, one or more |
+| **The files** | One place to store everything | Yes |
+| **pfdcm** | Asks a hospital's archive for scans | Only with an archive |
+| **oxidicom** | Receives the scans that the archive sends | Only with an archive |
+| **Hasura** and **serie** | Start an analysis when a certain kind of scan arrives | Only for work that starts by itself |
+
+The hospital's archive, its **PACS**, is not part of _ChRIS_. To try things out without one, use **Orthanc**, a small archive that [miniChRIS](../run/minichris/how-to.md) can start for you.
+
+## Inside CUBE
+
+<Picture caption="The parts of CUBE. Slow work goes into the queue, so the API server is always free to answer you.">
+  <InsideCube />
+</Picture>
+
+- The **API server** answers every request, from every screen.
+- The **task queue** holds work that would take too long to do while you wait.
+- The **workers** take that work, one piece at a time. They send plugins to pfcon, record new files and delete old ones.
+- The **clock** reminds the workers to look at what is running.
+- The **database**, PostgreSQL, is the record: people, analyses, files and permissions.
+- The **cache** holds short-lived notes. Nothing is lost if it is emptied.
+
+## How a plugin runs {#plugins}
+
+CUBE never starts a program itself. It asks **pfcon**, which starts the plugin in a container, on Docker, Podman, Kubernetes or OpenShift.
+
+One _ChRIS_ can have several pfcons, each in a different place. Each is one of two kinds. The names are about the files, not about the cables: can this pfcon reach the storage of _ChRIS_, or not?
+
+<Picture caption="The same plugin, run in two ways. It cannot tell the difference: it reads one folder and writes another.">
+  <Networks />
+</Picture>
+
+| | In-network | Out-of-network |
+|---|---|---|
+| **1** | CUBE asks pfcon to run the plugin. | CUBE reads the input from its storage. |
+| **2** | pfcon copies the input into a folder for this job, in most setups. | CUBE sends it to pfcon as a zip file, with the request. |
+| **3** | pfcon starts the plugin. | pfcon unpacks the zip and starts the plugin. |
+| **4** | The results go to the storage of _ChRIS_. | CUBE fetches the results, as another zip file. |
+| **5** | CUBE adds the new files to its record. | CUBE stores them, and adds them to its record. |
+
+In both, CUBE asks pfcon every few seconds how the job is doing. pfcon never calls CUBE, so a distant pfcon only has to accept connections, not make them.
+
+**Which to choose.** Use in-network when the computers are beside the storage, and for large data. Use out-of-network for computers somewhere else, such as a cluster at a university. Copies of your input files then leave the storage of _ChRIS_ for as long as the job lasts, so first check that they are allowed to.
+
+To add a pfcon, see [Compute resources](../admin/compute.mdx).
+
+## How scans arrive from a hospital {#scans}
+
+Two small services stand between CUBE and the archive. One asks, and the other receives.
+
+<Picture caption="A scan on its way into ChRIS. It goes from the archive to oxidicom, not through pfdcm.">
+  <Scans />
+</Picture>
+
+1. You choose a scan, and CUBE passes your request to **pfdcm**.
+2. pfdcm asks the archive to send it.
+3. The archive sends the images to **oxidicom**.
+4. oxidicom writes them to the storage of _ChRIS_, in `SERVICES/PACS`.
+5. While they arrive, oxidicom counts them, and the count appears on your screen. A small messenger called **NATS** carries it.
+6. When a series is complete, oxidicom tells CUBE, which adds it to the record. Now you can use it.
+
+If you set this up, the hospital's archive must know oxidicom and be able to connect to it. oxidicom writes to an ordinary folder, so it needs _ChRIS_ to keep its files on a shared disk. More is in [the pages about oxidicom](../oxidicom/index.mdx).
+
+## Work that starts by itself {#by-itself}
+
+An analysis does not have to wait for someone to start it. With two more parts, _ChRIS_ can start one as soon as the right kind of scan arrives.
+
+<Picture caption="From a new scan to a new analysis, with nobody pressing a button.">
+  <ByItself />
+</Picture>
+
+1. A new scan is added to CUBE's record.
+2. **Hasura** watches the database, and notices it.
+3. Hasura tells **serie**, and passes on the rules that you wrote. serie compares the scan with them.
+4. If the scan matches, serie asks CUBE to run the plugins or the pipeline that the rule names.
+5. A new analysis appears, with the scan in it and the work under way.
+
+A rule looks at what the scanner wrote about the scan, such as its description. For example: for every series called "Hips to Ankles", run the [leg-length pipeline](https://github.com/FNNDSC/pl-dylld).
+
+Hasura is a program from [another project](https://hasura.io). [serie](https://github.com/HARBOR-Medical-AI/serie) is ours. The [Helm chart](../run/helm.md) does not include them, so you install them yourself. miniChRIS [can start Hasura](../run/minichris/how-to.md#use-hasura), but not serie.
+
+Hasura reads the database directly, so the permissions of _ChRIS_ do not apply to it. Keep it where only administrators can reach it.
+
+## Where files are kept {#files}
+
+_ChRIS_ shows you folders and files, as your own computer does. Behind each file are two things.
+
+<Picture caption="Every file is a record in the database and contents in the storage.">
+  <Files />
+</Picture>
+
+The **record** is in the database: the file's name, its owner and who may open it. The **contents** are in the storage.
+
+That is why sharing is quick. When you share a folder, nothing is copied. A link appears in `SHARED`, or in `PUBLIC` if it is for everyone, and the files stay where they are.
+
+The storage is one of three kinds:
+
+- **A shared disk** is the usual choice, and the only one that the [Helm chart](../run/helm.md) offers.
+- **S3** is the object storage that most clouds offer.
+- **Swift** is an older kind of object storage.
+
+An in-network pfcon must use the same kind as CUBE.
+
+## Names you may still meet
+
+- **pman** used to start the containers, and **pfioh** used to move the files. pfcon now does both.
+- **ChRIS_ui** is the older web page for _ChRIS_. It speaks to CUBE directly, without mise.
+
+[How the parts changed](./architecture-history.mdx) tells how it came to be this way.

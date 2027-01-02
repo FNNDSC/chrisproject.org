@@ -1,0 +1,42 @@
+/* The words, and the film beside them as large as it can be. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(18rem, 2fr) minmax(0, 5fr);
+  gap: 2.5rem;
+  align-items: center;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.film {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: black;
+  border: 1px solid #2f619c;
+  border-radius: 8px;
+}
+
+.figure {
+  margin: 0;
+}
+
+.credit {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: inherit;
+}
+
+.credit a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 996px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 0 1rem;
+  }
+}

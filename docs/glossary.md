@@ -1,43 +1,78 @@
 ---
 title: Glossary
-sidebar_position: 98
+description: The words used in ChRIS, explained in plain English.
 ---
 
 # Glossary
 
+### ARGUS
+
+The web interface of _ChRIS_. See [A tour of ARGUS](./use/argus.mdx).
+
+### Analysis
+
+See [feed](#feed).
+
+### chell
+
+The command line of _ChRIS_. See [chell](./use/chell.md).
+
+### Compute resource
+
+A computer, or a group of them, where _ChRIS_ runs plugins. One _ChRIS_ can have several.
+
+### Container
+
+A program packed together with everything it needs, so that it runs the same way everywhere. The package is called a *container image*.
+
 ### CUBE {#CUBE}
 
-Acronym for "_ChRIS_ ultron backEnd" or "_ChRIS_ underlying backend," it refers
-to the _ChRIS_ backend or its REST API.
+The _ChRIS_ server. It keeps the files, the accounts and the record of every analysis. The name is short for "_ChRIS_ Ultron Back End". You meet it in web addresses such as `cube.chrisproject.org`.
+
+### De-identification
+
+Removing what could point to a person. See the [tutorial](./tutorials/deidentify.md).
+
+### DICOM
+
+The file format that medical scanners write. A scan is often hundreds of files, one for each slice. Each file also carries details about the patient.
 
 ### Feed
 
-A _feed_ is usually synonymous with "an analysis." Think of feeds as to how you
-would organize separate analysis projects. Most of what you do in _ChRIS_
-centers around feeds: to process data, you upload inputs, create a feed, and in
-the feed you [run plugins](#plugin-instance).
+One analysis, from the first images to the last result. It is a tree of steps, where each step is one run of a plugin. ARGUS calls it an *analysis*.
 
-Technically, a _feed_ is a [directed acyclic graph](https://en.wikipedia.org/wiki/Directed_acyclic_graph)
-of [plugin instances](#plugin-instance).
+### NIfTI
+
+A file format for research images. One file holds a whole scan. The names end in `.nii` or `.nii.gz`.
+
+### PACS
+
+The archive where a hospital keeps its medical images. The letters stand for *picture archiving and communication system*. See [Images from a PACS](./use/pacs.mdx).
+
+### pfcon
+
+The service that runs plugins on a compute resource, when the _ChRIS_ server asks it to. See [How a plugin runs](./about/architecture.mdx#plugins).
+
+### Pipeline
+
+Several plugins joined together and saved under a name. See [Use a pipeline](./use/pipelines.md).
 
 ### Plugin
 
-A Linux command-line program that can run within _ChRIS_ to process data.
-These are usually scientific or medical software. See [plugins](./plugins).
+A program that _ChRIS_ can run. See [Run a plugin](./use/run-a-plugin.mdx).
 
-### Plugin Instance
+### Plugin instance {#plugin-instance}
 
-A.K.A. job, plugin
+One run of a plugin: one step in a feed. Also called a *job*.
 
-The phrase "to run a plugin" is synonymous with "to create a plugin instance."
-A plugin instance has a status which can be created, waiting, running, finishedSuccessfully, or finishedWithError. If finished, a plugin instance
-has an output folder.
+### porter
+
+The sign-in page of _ChRIS_, and the service behind it.
+
+### Study and series
+
+One visit to the scanner is a *study*. A study has one or more *series*. Each series is one set of pictures, made with one setting of the scanner.
 
 ### Superuser
 
-Superusers are admin user accounts. They can log in at `http(s)://<your.chris.host>/chris-admin/`
-to perform administrative tasks such as
-
-- Add/delete plugins
-- Add/change/delete users
-
+An administrator of a _ChRIS_. A superuser can add people and plugins.

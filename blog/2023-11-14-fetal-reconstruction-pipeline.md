@@ -4,6 +4,12 @@ authors: jennings
 tags: [videos, MRI]
 ---
 
+:::note[From 2023]
+
+The recordings and slides that this post links to were on a server that has been switched off. They are no longer online.
+
+:::
+
 ### Part 1
 
 How to run the fetal reconstruction pipeline.

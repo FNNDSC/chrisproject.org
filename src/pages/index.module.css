@@ -28,7 +28,7 @@ h6 {
 .buttons {
   display: flex;
   gap: 0.5em;
-  font-weight: 3000;
+  flex-wrap: wrap;
 }
 
 .jumbotron {
@@ -68,4 +68,10 @@ h6 {
 .rowOfLogos > a > img {
   margin: 1em 0;
   height: 85px;
+}
+
+.lightLink,
+.lightLink:hover {
+  color: white;
+  text-decoration: underline;
 }

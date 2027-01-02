@@ -4,6 +4,12 @@ authors: jennings
 tags: [ fnndsc-workshop ]
 ---
 
+:::note[From 2023]
+
+The recordings and slides that this post links to were on a server that has been switched off. They are no longer online.
+
+:::
+
 1. Containers are useful for portability
 2. Containerization shifts the burden of software installation to the developer/publisher, not the users
 3. Containers are useful for compatibility

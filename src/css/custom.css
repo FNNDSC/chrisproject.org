@@ -44,6 +44,12 @@ h6 {
     "Helvetica Neue", Arial, sans-serif;
 }
 
+/* On a phone, Infima gives a footer link the width of its text. Without this, a long
+   one makes every page wider than the screen. */
+.footer__link-item {
+  max-width: 100%;
+}
+
 .container-of-same-height-cards .card {
   height: 100%;
 }
@@ -67,4 +73,12 @@ h6 {
 
 [data-theme="dark"] .medium-zoom-overlay {
   background-color: rgba(15, 15, 15, 1) !important;
+}
+
+/* "How to install git", added above commands by src/remark/install-help.mjs */
+
+.install-help {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
 }

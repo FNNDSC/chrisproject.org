@@ -1,0 +1,93 @@
+---
+title: Start a plugin with pf_build
+sidebar_label: Start with pf_build
+description: pf_build is a page on your own computer that makes a new ChRIS plugin for you. Fill in a name and a sentence, press build, and write your code.
+---
+
+# Start a plugin with pf_build
+
+`pf_build` is a page in your browser that makes a new plugin. You type a name and a sentence, look at what it is going to do, and press **Build**. In under a minute you have a small plugin that works, with its tests, ready for your code.
+
+It uses the same [template](../create.md) that you can also copy by hand, and the result is the same. It saves you the copying, the renaming and the first upload.
+
+![The pf_build page. On the left a form with the name pl-count_word; on the right the files it will change, and a Build button](/img/pf_build/form.png)
+
+*`pf_build` in its practice mode, which builds nothing.*
+
+## How it works
+
+<Fig caption="pf_build runs on your computer and works as you. ChRIS comes in later, when you release the plugin.">
+  <Row>
+    <Card tone="you" title="You">A name and a sentence</Card>
+    <Arrow />
+    <Card tone="app" title="pf_build">On your computer, in your browser</Card>
+    <Arrow />
+    <Group tone="plain" title="What you get">
+      <Card tone="plain" title="A folder">The plugin, on your computer</Card>
+      <Card tone="plain" title="A repository">The same, on GitHub, if you want it</Card>
+    </Group>
+  </Row>
+</Fig>
+
+- **The plan.** The right side of the page shows the names, where the plugin goes, and each file of the template that will change. Nothing is made until you press **Build**.
+- **The place.** **GitHub** makes a repository in your account and a copy on your computer. **This machine** makes only the folder, and you can put it on GitHub later.
+- **The steps.** The row at the top shows how far the build is. If a step fails, the build stops and says what exists by then. It deletes nothing.
+- **Your login.** `pf_build` has no account of its own. It uses the GitHub login that is already on your computer, and does not store it.
+
+:::warning[Only on a computer that nobody else uses]
+
+`pf_build` asks for no password. Anyone else who is logged in to the same computer could use it to make repositories as you. On a shared computer, [use the template](../create.md#template) instead.
+
+:::
+
+## Install it
+
+It runs on Linux and macOS, and has been tried only on Linux. You need [git](../../start/install-tools.mdx#git), [Python](../../start/install-tools.mdx#python) 3.11 or later, [uv](../../start/install-tools.mdx#uv) 0.13 or later, and [Node.js](../../start/install-tools.mdx#node) 22 or later.
+
+```shell
+git clone https://github.com/FNNDSC/pf_build.git
+cd pf_build
+uv venv .venv
+uv pip install --python .venv/bin/python -e ".[dev]"
+cd ui && npm install && npm run build && cd ..
+```
+
+To let it make repositories on GitHub, log in once with the GitHub command line:
+
+```shell
+gh auth login
+```
+
+Without that, it offers only **This machine**.
+
+## Make a plugin
+
+1. Start it, and leave it running:
+
+   ```shell
+   PF_BUILD_WORK_DIR=~/my-plugins .venv/bin/pf_build
+   ```
+
+   Your plugins go in the folder `my-plugins`. You can choose another.
+
+2. Open http://127.0.0.1:8000 in a browser on the same computer.
+3. Choose **GitHub** or **This machine**. On GitHub, also choose who can see the plugin.
+4. Fill in the form. The name usually begins with `pl-`, such as `pl-count_word`. The corner beside a field opens an explanation.
+5. Read the right side, and press **Build**. For GitHub it asks once more, because only you can remove a repository.
+
+When it is ready, the page shows where the plugin is:
+
+![The result page: the address of the new repository, the folder on this computer, and the commands to test it](/img/pf_build/built.png)
+
+Press Ctrl-C in the terminal to stop `pf_build`.
+
+## Write your code
+
+The new plugin counts words, so that you have something to run and change. Continue with [Write your code](../create.md#write). The steps before it are done.
+
+## What comes next {#next}
+
+`pf_build` works, but it gets no new features. Two tools are planned to take over. Neither is ready to use:
+
+- **keel** will start a plugin from a terminal or from ARGUS. It will also set up the release, and follow the plugin until it runs in _ChRIS_. The [plan](https://github.com/HARBOR-Medical-AI/ChRIS-mise/issues/1699) is public.
+- **Bastions** will give you a place to write and run code next to the data, with the tools already there. You will see the result of a change in seconds, without building an image. When the code works, you make it a plugin.

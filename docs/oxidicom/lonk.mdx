@@ -1,0 +1,72 @@
+---
+description: The messages oxidicom sends about the progress of a transfer.
+title: LONK
+sidebar_position: 3
+---
+
+import {Picture} from '@site/src/components/Picture';
+import Relay from '@site/static/img/oxidicom/relay.svg';
+
+# Light Oxidicom NotifiKations Encoding
+
+While scans arrive, _oxidicom_ reports how many there are. It sends the count to CUBE through [NATS](https://nats.io), a small messenger. The form of these messages is called "Light Oxidicom NotifiKations" encoding, or **LONK** for short.
+
+<Picture caption="The way of the count. This page is about the first two arrows. LONK-WS is the third.">
+  <Relay />
+</Picture>
+
+:::tip
+
+This page is for the developers of [CUBE](https://github.com/FNNDSC/ChRIS_ultron_backEnd). If you write a program that shows the count, read [LONK-WS](./lonk-ws.mdx).
+
+:::
+
+### Oxidicom NATS Subjects
+
+There is a subject for each series. The subject name is
+
+```
+oxidicom.{pacs_name}.{SeriesInstanceUID}
+```
+
+`{pacs_name}` is the name (AE title) that the archive gave when it connected, and `{SeriesInstanceUID}` is the ID of the series. In both, the characters `.`, `*`, `>` and the space become `_`. For example:
+
+```
+oxidicom.DEMOPACS.1_2_345_67890
+```
+
+### LONK Message Encoding {#lonk-message-encoding}
+
+The messages take the form of a magic byte followed by data. Messages are one of:
+
+| Type     | Magic Byte | Description                                                                                                                         |
+|----------|------------|-------------------------------------------------------------------------------------------------------------------------------------|
+| Done     | `0x00`     | `0x00` indicating no more messages will be sent for the DICOM series (for the current association).                                 |
+| Progress | `0x01`     | `0x01` followed by a little-endian unsigned 32-bit integer, representing the number of DICOM files stored for that series so far. |
+| Error    | `0x02`     | `0x02` followed by a UTF-8 string, which is an error message.                                                                       |
+
+#### Encoded Message Examples
+
+##### Example: Typical Messages
+
+```
+0x01  0x01 0x00 0x00 0x00  | Received 1 DICOM file so far
+0x01  0x02 0x00 0x00 0x00  | Received 2 DICOM files so far
+0x01  0xc0 0x00 0x00 0x00  | Received 192 DICOM files so far
+0x00                       | Done receiving DICOM files
+```
+
+##### Example: Error Message
+
+```
+0x01  0x01 0x00 0x00 0x00                                                              | Received 1 DICOM file so far
+0x02  0x73 0x74 0x75 0x63 0x6b 0x20 0x69 0x6e 0x20 0x63 0x68 0x69 0x6d 0x6e 0x65 0x79  | error: "stuck in chimney"
+0x00                                                                                   | Done receiving DICOM files
+```
+
+### Which messages are sent {#which-messages}
+
+- The first count, the last count, every error and `Done` are always sent. Other counts are [left out](./architecture.mdx#count) if they come too quickly.
+- The last count is often sent twice.
+- `Done` means that the connection has ended and the files are stored. CUBE may need a little longer to add the series to its record.
+- If no image of a series could be read, for example because none has a study date, there are only errors. `Done` is not sent.

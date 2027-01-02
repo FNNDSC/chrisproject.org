@@ -1,0 +1,570 @@
+---
+title: "Plugin recipes"
+sidebar_label: "Recipes"
+description: "Short answers for plugin authors: add a flag, a library, a data file or a GPU, debug in the container, release and register."
+custom_edit_url: https://github.com/FNNDSC/python-chrisapp-template/blob/main/docs/how-to.adoc
+mdx:
+  format: md
+---
+
+<!-- Written by scripts/import-docs.mjs from https://github.com/FNNDSC/python-chrisapp-template/blob/main/docs/how-to.adoc. Do not edit it here. -->
+
+# Plugin recipes
+
+Each section below is one task, with the commands and the code for it. The examples use a plugin named `pl-count_word`, whose Python package and command are both `count_word`. It is the example plugin that comes with the template, and it counts words in text files. Substitute your own names.
+
+## Install uv {#install-uv}
+
+[uv](https://docs.astral.sh/uv/) manages the project. It creates the virtual environment, installs the dependencies at the versions recorded in `uv.lock`, and downloads Python if the machine has no suitable version (3.11 or later).
+
+Linux and macOS:
+
+```shell
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+macOS with Homebrew:
+
+```shell
+brew install uv
+```
+
+Windows, in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+On Windows you can also use `winget install --id=astral-sh.uv -e`. [uv's installation guide](https://docs.astral.sh/uv/getting-started/installation/) lists the other options.
+
+:::note
+
+The template is tested on Linux only. Development on Windows should work the same way, with `.venv\Scripts\activate` to activate the environment. Building the container image on Windows needs Docker Desktop or WSL.
+
+:::
+
+You can work without uv. `python -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]"` gives a working environment. The difference is that pip ignores `uv.lock`, so you get the newest versions of the dependencies and not the versions that were tested.
+
+## Choose a name {#choose-a-name}
+
+A plugin has two names.
+
+- The **plugin name** is the name of the GitHub repository, of the container image, and of the plugin in _ChRIS_. Example: `pl-count_word`.
+- The **package name** is what Python imports and what you type to run the plugin. Example: `count_word`.
+
+The `pl-` prefix stands for "plugin". It is a convention and not a requirement. Nearly every _ChRIS_ plugin follows it, because it makes plugins easy to recognize in a list of repositories or images. A plugin without the prefix works exactly the same.
+
+The simplest scheme is the one used here: the plugin name is `pl-` followed by the package name. The package name has to be a valid Python name, so it uses lowercase letters, digits and underscores, and no hyphens.
+
+`bootstrap.py` takes the plugin name from the name of the repository's directory and derives the package name from it by removing the prefix. To choose either name yourself, pass `--name` or `--package`:
+
+```shell
+uv run --no-project bootstrap.py --name pl-count_word --package count_word
+```
+
+## Find your way around {#find-your-way-around}
+
+A new plugin has a number of files. You only need to edit one of them to start: `count_word/count_word.py`. The file is named after the plugin, so for `pl-brain_volume` it is `brain_volume/brain_volume.py`. The table lists the others so that you know what they are when you need them.
+
+| Path | What it is |
+| --- | --- |
+| `count_word/count_word.py` | The plugin: its flags, the analysis, and the `main` function that _ChRIS_ runs. **Start here.** |
+| `count_word/__main__.py` | Three lines that let `python -m count_word` run the plugin. Nothing to edit. |
+| `count_word/models.py` | The data classes that the analysis returns. |
+| `count_word/counting/` | A subpackage with the functions that count words. It is the example of how to split code into several directories. Delete it when your own analysis replaces the word counting. |
+| `count_word/data/banner.txt` | The title that the plugin prints when it starts. By convention, a _ChRIS_ plugin shows its name in the slanted figlet font. `bootstrap.py` draws it from the plugin's name. To redraw it, run `uvx pyfiglet -f slant -w 200 pl-count_word`. |
+| `count_word/resources.py` | The code that reads the banner. It is also the example of how to read a data file. |
+| `tests/` | The tests. |
+| `pyproject.toml`, `setup.cfg`, `uv.lock` | The project's name, dependencies and metadata, and the exact dependency versions that were tested. All three belong in git. |
+| `Dockerfile` | Builds the container image. |
+| `.github/workflows/ci.yml` | The GitHub Actions workflow. It tests every push, builds the image, tests inside the image, and publishes when you push a version tag. |
+| `kit/` | Commands that come with the template. `uv sync` installs them. At present there is one, `ci_setup`, described under [Release](#release). |
+| `ruff.toml`, `style_check.py` | The lint and naming rules. See [Make the lint rules count](#make-the-lint-rules-count). |
+
+## Add a flag {#add-a-flag}
+
+A new flag is one line in `count_word/count_word.py`. Add it after the other `parser.add_argument` calls near the top of the file:
+
+```python
+parser.add_argument(
+    "-m", "--minimum", type=int, default=0, help="ignore words with fewer letters than this"
+)
+```
+
+Its value is then `options.minimum`. `main` receives the parsed flags as `options` and passes that object to `run_execute` and `file_process`, so the analysis can read the new value without any other change. The [tutorial](./tutorial.md#4-add-a-flag) walks through a complete example.
+
+_ChRIS_ shows each flag to its users as a field in a web form. That limits what a flag can be:
+
+- The action is `store` (the default), `store_true` or `store_false`.
+- The type is `str`, `int`, `float` or `bool`.
+- The flag has a default of that same type, and it is not `required=True`.
+- The help text is the label the user sees next to the field, so write it for that user.
+
+The test `test_parser_isWhatChrisAccepts` in `tests/test_count_word.py` fails when a flag breaks one of these rules. It also holds the list of expected flag names, so add the new flag's name there.
+
+## Add a Python dependency {#add-a-python-dependency}
+
+```shell
+uv add "numpy>=2"
+```
+
+This command adds the library to `dependencies` in `pyproject.toml`, records the exact version it chose in `uv.lock`, and installs it. Commit both files.
+
+`pyproject.toml` states what the plugin needs. `uv.lock` states which versions were tested. Your environment, CI and the container image are all built from these two files, and CI fails if they disagree. There is no `requirements.txt`. If you edit `pyproject.toml` by hand, run `uv lock` afterwards.
+
+Some tools are needed for development only, such as a type checker. Add them with `--optional dev` and they stay out of the image:
+
+```shell
+uv add --optional dev mypy
+```
+
+To move every dependency to its newest allowed version, run `uv lock --upgrade`, run the tests, and commit `uv.lock`.
+
+## Add a module or a subpackage {#add-a-module-or-a-subpackage}
+
+A module is a new file next to the existing ones:
+
+```
+count_word/
+├── count_word.py
+└── stemming.py        ← new
+```
+
+```python
+from count_word.stemming import word_stem
+```
+
+A subpackage is a new directory that contains an `__init__.py`:
+
+```
+count_word/
+├── count_word.py
+└── languages/         ← new
+    ├── __init__.py
+    ├── english.py
+    └── german.py
+```
+
+```python
+from count_word.languages.english import stopWords_get
+```
+
+No configuration is needed. `pyproject.toml` installs every package it finds under `count_word/`. The directory `count_word/counting/` is a working example of a subpackage.
+
+There are two common mistakes. Both work on your machine and fail in the container, and the tests that CI runs inside the image catch both.
+
+- **The directory has no `__init__.py`.** The import works from your checkout, but the directory is left out when the package is installed.
+- **The code is outside the package directory**, for example in a top-level `utils/` next to `count_word/`. That code is not part of the package. Move it inside, to `count_word/utils/`.
+
+Always import by the full name, `from count_word.something import …`. The short form, `from something import …`, only works when Python happens to be started from inside the package directory.
+
+## Ship a data file with the plugin {#ship-a-data-file-with-the-plugin}
+
+Use this for any file that is not Python and that the plugin needs when it runs: a word list, a lookup table, an atlas, a small model.
+
+1. Put the file in `count_word/data/`, or in another directory inside the package.
+2. Check that a pattern in `pyproject.toml` matches the file. The pattern `data/*` is already there. A new directory, or a directory inside `data/`, needs its own pattern:
+
+   ```toml
+   [tool.setuptools.package-data]
+   count_word = ["data/*", "wordlists/*.txt"]
+   ```
+
+3. Read the file with `importlib.resources`, as `count_word/resources.py` does:
+
+   ```python
+   from importlib.resources import as_file, files
+
+   text = files("count_word").joinpath("wordlists", "english.txt").read_text(encoding="utf-8")
+
+   # for a library that needs a real path on disk and cannot take the text
+   with as_file(files("count_word").joinpath("data", "model.bin")) as modelPath:
+       model = library.load(modelPath)
+   ```
+
+Do not build the path from `__file__`, from the working directory, or from the layout of the repository. Those paths exist in your checkout and do not exist in the image.
+
+Large files, such as model weights of several hundred megabytes, should not go into git or into the Python package. Download them in the `Dockerfile` to a fixed directory such as `/opt/pl-count_word/`. Set an environment variable in the `Dockerfile` that holds this path, read the variable in the plugin, and add a flag that overrides it.
+
+## Add a program that is not Python {#add-a-program-that-is-not-python}
+
+Many plugins run another program: `dcm2niix`, an FSL tool, a binary you compiled yourself. That program has to be installed in the image.
+
+If the program is available as a Debian package, install it in the `Dockerfile`. The file has a commented block that shows where:
+
+```dockerfile
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends dcm2niix \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+If the program is large or difficult to install, such as FreeSurfer, a CUDA runtime or a conda environment, start from an image that already contains it. Change the `FROM` line to that image. If that image has no Python 3.11 or later, add a step that installs it with the image's own package manager. The rest of the `Dockerfile` stays the same. [pl-freesurfer](https://github.com/FNNDSC/pl-freesurfer) is built this way.
+
+Run the program with `subprocess.run`. Pass the arguments as a list, check the return code, and save the program's output where the user can find it:
+
+```python
+result = subprocess.run(
+    ["dcm2niix", "-o", str(outputDir), str(inputDir)],
+    capture_output=True,
+    text=True,
+    check=False,
+)
+(outputDir / "dcm2niix.log").write_text(result.stdout + result.stderr)
+if result.returncode != 0:
+    return EXIT_FAILED
+```
+
+The program is in the image and probably not on your machine, so a test that needs it will fail locally. Make such a test skip itself when `shutil.which("dcm2niix")` returns `None`. CI runs the tests inside the image, where the program exists.
+
+If the plugin does nothing more than run one program on every subject in a tree, [pl-shexec](https://github.com/FNNDSC/pl-shexec) may already do what you need.
+
+## Process files in parallel {#process-files-in-parallel}
+
+By default the plugin processes one file after another. `PathMapper` produces pairs of input and output paths, and an executor can work through those pairs in parallel.
+
+Use threads when the work is done by an external program, or by a library that releases Python's global interpreter lock:
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+with ThreadPoolExecutor(max_workers=options.threads) as pool:
+    records = list(pool.map(lambda pair: file_process(*pair, options), mapper))
+```
+
+Use `ProcessPoolExecutor` when the work is done in Python code. In that case the function you pass must be defined at the top level of a module.
+
+Add a flag for the number of workers and give it a default of 1. All workers share the memory limit of the one container, so more workers means less memory for each.
+
+## Ask for memory, CPUs or a GPU {#ask-for-memory-cpus-or-a-gpu}
+
+The constants near the top of `count_word/count_word.py` state what one run of the plugin needs. They are passed to the `@chris_plugin` decorator, and the compute resource reserves that amount for each run.
+
+```python
+MIN_MEMORY: str = "8Gi"  # Mi or Gi
+MIN_CPU: str = "4000m"  # millicores: 4000m is four cores
+MIN_GPU: int = 1  # 0 means no GPU
+```
+
+Ask for what the plugin needs to finish on typical data. A run that uses more memory than it asked for is killed. A plugin that asks for more than any node has is never started.
+
+A GPU plugin also needs a `Dockerfile` that starts from an image with the CUDA runtime your framework requires. State in the plugin's README which GPUs you tested on.
+
+## Write a plugin with no input directory {#write-a-plugin-with-no-input-directory}
+
+Some plugins create data or fetch it from somewhere, and so have nothing to read. _ChRIS_ calls this type `fs`, and such a plugin has an output directory only. To write one, give `main` two parameters instead of three:
+
+```python
+@chris_plugin(parser=parser, title=TITLE, category=CATEGORY)
+def main(options: Namespace, outputDir: Path) -> int: ...
+```
+
+`chris_plugin` reads the signature and registers the plugin as type `fs`. The command line becomes `count_word [--flags] outputdir/`.
+
+## Report failure {#report-failure}
+
+Return an integer from `main`. It becomes the exit status of the command, and _ChRIS_ marks a run as failed when the status is not zero. The template uses three values:
+
+| Status | Meaning |
+| --- | --- |
+| 0 | The run succeeded. |
+| 1 | The run failed. There was nothing to process, or the analysis failed. |
+| 2 | The plugin was called incorrectly. The value of a flag cannot be used. |
+
+Before returning a non-zero status, print one line to standard error that names the plugin and tells the user what to change.
+
+Do not catch an exception you did not expect. If it propagates, Python prints the traceback to standard error and exits with a non-zero status, and the log that _ChRIS_ keeps shows where the error happened. Catching the exception, printing it and returning 0 hides the failure.
+
+When some input files succeed and others fail, decide which status the run returns and write that down in the README. One reasonable rule is to return 0 if at least one file was processed, print one line per failed file to standard error, and write a summary file to the output directory.
+
+## Debug in the container with your source mounted {#debug-in-the-container-with-your-source-mounted}
+
+Use this when the plugin works on your machine and fails in the container. Normally every change to the code requires a new image. This recipe avoids that: you build the image once, and the container then runs the code from your checkout.
+
+```shell
+docker build -t localhost/you/pl-count_word .
+docker run --rm -it -u "$(id -u):$(id -g)" \
+    -v "$PWD:/src:ro" -e PYTHONPATH=/src \
+    -v "$PWD/incoming:/incoming:ro" -v "$PWD/outgoing:/outgoing:rw" \
+    localhost/you/pl-count_word count_word /incoming /outgoing
+```
+
+The second line of the `docker run` command is what makes this work:
+
+- `-v "$PWD:/src:ro"` mounts your checkout in the container at `/src`.
+- `-e PYTHONPATH=/src` tells Python to look in `/src` first. Python then imports `count_word` from your checkout and not from the copy installed in the image.
+
+Everything else still comes from the image: the Python interpreter, the libraries, and any other programs. Edit a file on your machine, run the `docker run` command again, and the container runs the edited code.
+
+### Stop in the debugger {#stop-in-the-debugger}
+
+Add a call to `breakpoint()` at the line where you want to stop:
+
+```python
+def file_process(inputFile: Path, outputFile: Path, options: Namespace) -> FileCount:
+    breakpoint()
+    text: str = inputFile.read_text(encoding="utf-8", errors="replace")
+```
+
+Run the same `docker run` command. The `-it` option connects your keyboard to the container, which the debugger needs. The program stops at the `breakpoint()` line and shows a prompt:
+
+```text
+> /src/count_word/count_word.py(166)file_process()
+-> breakpoint()
+(Pdb) p inputFile.name
+'hello.txt'
+(Pdb) c
+```
+
+The commands you need most are `n` (run the next line), `p expression` (print a value), `c` (continue running) and `q` (quit). Remove the `breakpoint()` call before you commit.
+
+### Open a shell in the container {#open-a-shell-in-the-container}
+
+A shell lets you check things by hand: whether a program is installed, which version it is, what the input directory looks like from inside. Replace the plugin's command at the end of the `docker run` line with `bash`:
+
+```shell
+docker run --rm -it -u "$(id -u):$(id -g)" \
+    -v "$PWD:/src:ro" -e PYTHONPATH=/src \
+    -v "$PWD/incoming:/incoming:ro" -v "$PWD/outgoing:/outgoing:rw" \
+    localhost/you/pl-count_word bash
+```
+
+Inside the container you can run the plugin and anything else in the image:
+
+```shell
+count_word /incoming /outgoing
+python -c "import count_word; print(count_word.__file__)"
+```
+
+The second command prints `/src/count_word/__init__.py`, which confirms that Python is using your checkout.
+
+### Limits of this method {#limits-of-this-method}
+
+- Changes to `pyproject.toml`, `uv.lock` or the `Dockerfile` need a new image. A new dependency or a new program is installed in the image, and mounting the source does not add it.
+- A mounted checkout can hide a packaging mistake. A file that is missing from the installed package is still found in `/src`. When the bug is fixed, rebuild the image and run [Test inside the image](#test-inside-the-image).
+
+## Test inside the image {#test-inside-the-image}
+
+This recipe runs the tests against the plugin as it is installed in the image. CI runs the same test before it publishes anything.
+
+```shell
+docker build -t localhost/you/pl-count_word .
+docker run --rm -v "$PWD/tests:/tests:ro" -w /tmp localhost/you/pl-count_word \
+    sh -c "pip install -q pytest && pytest -p no:cacheprovider /tests --pyargs count_word --doctest-modules"
+```
+
+Only the `tests/` directory is mounted, and the working directory is `/tmp`. The only `count_word` that Python can import is therefore the one that was installed into the image. This catches three mistakes that the tests on your machine cannot catch:
+
+- a subpackage that has no `__init__.py`;
+- a data file that no `package-data` pattern matches;
+- a dependency that is missing from `pyproject.toml`.
+
+## Release {#release}
+
+To release a version, you set the version number and push a git tag. CI then builds the image, tags it with that version, publishes it, and registers the plugin with _ChRIS_.
+
+1. Set the version in `count_word/__init__.py`:
+
+   ```python
+   __version__: str = "1.1.0"
+   ```
+
+2. Commit the change, open a pull request, and merge it when CI passes.
+3. Tag the merged commit and push the tag. The tag must be `v` followed by the same version number. CI stops with an error if the two differ.
+
+   ```shell
+   git switch main && git pull
+   git tag -a v1.1.0 -m "pl-count_word 1.1.0"
+   git push origin v1.1.0
+   ```
+
+4. Wait for the workflow to finish. Then pull the image and run it once to confirm that it works.
+
+:::warning
+
+A release is public, and a version that is registered with _ChRIS_ cannot be replaced. If a release is wrong, fix the problem and release the next version.
+
+:::
+
+### Where CI publishes {#where-ci-publishes}
+
+CI always pushes the image to the GitHub container registry, `ghcr.io`. This needs no configuration.
+
+Two more steps run only if the repository has credentials for them, stored as GitHub Actions secrets:
+
+| Secrets | What CI does with them |
+| --- | --- |
+| `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` | Also pushes the image to Docker Hub, and registers the plugin under its Docker Hub name. |
+| `CHRISPROJECT_USERNAME`, `CHRISPROJECT_PASSWORD` | When you push a version tag, registers the plugin with the public _ChRIS_ at <https://cube.chrisproject.org>. The account must be an administrator there. |
+
+If a secret is missing, CI skips that step and the workflow still passes.
+
+Repositories in the FNNDSC organization normally get all four secrets from the organization, so there is nothing to set up.
+
+### Store the secrets {#store-the-secrets}
+
+The command `ci_setup` stores the secrets for you. `uv sync --extra dev` installed it.
+
+```shell
+ci_setup
+```
+
+It first shows which secrets the repository already has. It then asks for each missing username and password, and stores your answers in the repository's settings on GitHub. Press Enter at a username prompt to skip that service. Passwords are not shown as you type, and they are sent only to GitHub.
+
+`ci_setup --check` shows the current state and changes nothing.
+
+`ci_setup` uses the [GitHub command-line tool, `gh`](../../start/install-tools.mdx#gh). Install it and run `gh auth login` once before you use `ci_setup`.
+
+For Docker Hub, use an access token and not your account password. You create one on hub.docker.com, in your account settings, under personal access tokens.
+
+You can also add the secrets by hand. On GitHub, open the repository's **Settings**, then **Secrets and variables**, then **Actions**, and use the names in the table above.
+
+### If the image cannot be pulled {#if-the-image-cannot-be-pulled}
+
+The first image that a repository pushes to `ghcr.io` can be private, depending on the settings of the account that owns it. If `docker pull` is refused, open the package from the repository's page on GitHub, go to **Package settings**, and change the visibility to public.
+
+## Register the plugin with a ChRIS {#register-the-plugin-with-a-chris}
+
+This is an advanced topic. Most plugin authors never need it, because [Release](#release) already registers the plugin with the public _ChRIS_ at <https://cube.chrisproject.org>.
+
+Read this section if you need the plugin in a different _ChRIS_, such as the one your institution runs, or if you want to add it to the shared index of plugins.
+
+### Get the descriptor {#get-the-descriptor}
+
+A _ChRIS_ registers a plugin from its _descriptor_. The descriptor is a JSON file that holds the plugin's name, version, image and flags. You do not write it. The image generates it:
+
+```shell
+docker run --rm ghcr.io/you/pl-count_word:1.1.0 \
+    chris_plugin_info --dock-image ghcr.io/you/pl-count_word:1.1.0 > pl-count_word.json
+```
+
+The name after `--dock-image` is the image that _ChRIS_ will pull when it runs the plugin. That image must be published, and it must be public.
+
+There are three ways to use the descriptor. The first one makes the plugin available to every _ChRIS_. The other two register it with one _ChRIS_, and for those you need to be an administrator of that _ChRIS_.
+
+### Add the plugin to the index {#add-the-plugin-to-the-index}
+
+[FNNDSC/chris-plugins](https://github.com/FNNDSC/chris-plugins) is the index of _ChRIS_ plugins. It is a git repository with one descriptor for each plugin, at the plugin's latest version. Any _ChRIS_ can load its plugins from this index.
+
+To add your plugin, or to update it to a new version, open a pull request on that repository:
+
+1. Add the descriptor as `plugins/pl-count_word.json`. The file name must be the plugin's name.
+2. In the commit message, state that the descriptor was produced by the plugin's own `chris_plugin_info`.
+3. If the plugin has a flag whose name contains `password`, `token`, `secret` or `key`, set that flag's default to an empty string in the descriptor. The index is public.
+
+The repository's README has the complete rules, and its checks run on the pull request.
+
+### Register with one ChRIS, using mise {#register-with-one-chris-using-mise}
+
+[mise](https://github.com/HARBOR-Medical-AI/mise) is a set of command-line tools for _ChRIS_. One of them is `chell`, a shell that connects to a _ChRIS_ and has commands for registering plugins.
+
+Install `chell` and connect to the _ChRIS_:
+
+```shell
+npm install -g @fnndsc/chell
+chell you@https://cube.example.org/api/v1/
+```
+
+Inside `chell`, register your plugin from its descriptor:
+
+```shell
+sudo plugin add --json ./pl-count_word.json
+```
+
+`sudo` asks for the administrator's name and password and uses them for that one command.
+
+**Where the descriptor file is.** It is easy to assume that the descriptor must first be uploaded into the _ChRIS_ and is then registered from there. That is not how registration works. A _ChRIS_ registers a plugin when an administrator sends it the descriptor, and it does not read the descriptor from its own file storage. The file therefore stays on your computer, and `chell` sends it.
+
+For this reason, a plain path after `--json` is a path on the computer where `chell` is running:
+
+| What you type | Where `chell` reads the file |
+| --- | --- |
+| `--json ./pl-count_word.json` | On the computer where `chell` is running. This is the usual case. |
+| `--json cube:/home/you/uploads/pl-count_word.json` | In the file storage of the _ChRIS_. Use this form when the descriptor has already been uploaded there. |
+
+The second form is useful when `chell` does not run on your own computer, for example when you reach it through a browser. In that case a plain path refers to the remote computer, which does not have your file. Upload the descriptor to your _ChRIS_ storage first, and then register it with the `cube:` prefix.
+
+:::note
+
+`plugin sync`, described next, treats a plain path differently: there it is a path in the _ChRIS_ storage, and a path on your computer needs the prefix `host:`.
+
+:::
+
+`chell` can also load everything in the index into the _ChRIS_:
+
+```shell
+plugin sync --plan    # show what would be added, and change nothing
+sudo plugin sync      # show the same plan, ask once, then add
+```
+
+`plugin sync` compares the _ChRIS_ with the index. It adds the plugins that are missing, and it adds a newer version next to an older one. It never deletes a plugin and never changes one that is already registered. After your pull request to the index is merged, a sync on any _ChRIS_ adds your plugin there.
+
+The [mise documentation for these commands](../../use/chell/commands.md#plugin) describes all their options.
+
+### Register with one ChRIS, using curl {#register-with-one-chris-using-curl}
+
+The administrator's API of a _ChRIS_ accepts the descriptor directly:
+
+```shell
+curl -u ADMIN:PASSWORD \
+    -F fname=@pl-count_word.json -F compute_names=COMPUTE_RESOURCE \
+    https://cube.example.org/chris-admin/api/v1/
+```
+
+Replace `COMPUTE_RESOURCE` with the name of a compute resource of that _ChRIS_.
+
+### Make CI register with a different ChRIS {#make-ci-register-with-a-different-chris}
+
+By default CI registers with the public _ChRIS_. To change this, edit the step "Register the plugin with ChRIS" in `.github/workflows/ci.yml`: set `chris_url` to the address of the other _ChRIS_ and `compute_names` to one of its compute resources. Then store an administrator account of that _ChRIS_ in the `CHRISPROJECT_USERNAME` and `CHRISPROJECT_PASSWORD` secrets.
+
+### Try it on your own machine {#try-it-on-your-own-machine}
+
+[miniChRIS](../../run/minichris.md) runs a complete _ChRIS_ on your machine with Docker Compose. You can use it to practice registering a plugin and running it, with no effect on any real system.
+
+## Build for other architectures {#build-for-other-architectures}
+
+The workflow builds the image for `linux/amd64` only. To build for more architectures, edit `.github/workflows/ci.yml`:
+
+1. Add the action `docker/setup-qemu-action` before the build steps.
+2. In the step named **Push**, list the platforms:
+
+   ```yaml
+   platforms: linux/amd64,linux/arm64
+   ```
+
+Builds for another architecture run under emulation and are slow. The tests inside the image still run on the runner's own architecture only.
+
+## Change where the run record goes {#change-where-the-run-record-goes}
+
+Each time the plugin runs, it prints one line of JSON to standard error when it finishes. The line records the duration of the run, the host it ran on, and whether it succeeded. Because _ChRIS_ stores the output of every run, this gives you a record you can search later, for example to find which runs were slow.
+
+The line comes from the `@timed` decorator on `main`, which is part of the [pflog](https://github.com/FNNDSC/pflog) library.
+
+The record includes the host name, the user name and the working directory. To turn it off, pass `NullReporter` to `@timed` in `count_word/count_word.py`:
+
+```python
+from pflog import NullReporter, timed
+
+@timed(parser.prog, report=NullReporter())
+```
+
+pflog has other reporters, including one that writes to a file. See its documentation.
+
+Keep `@timed` below `@chris_plugin`. If the two are swapped, `chris_plugin_info` cannot find the plugin.
+
+## Make the lint rules count {#make-the-lint-rules-count}
+
+The project comes with lint and naming rules. CI checks them and reports what it finds, but by default only failing tests make CI fail. The rules follow [a strict style guide](https://github.com/rudolphpienaar/style-guides/blob/main/python/STYLE-GUIDE.md), and it would not help a new author if a first plugin failed CI because of how a function is named.
+
+To enforce the rules, set `STRICT_LINT` to `"true"` near the top of `.github/workflows/ci.yml`.
+
+To check on your machine:
+
+```shell
+ruff check . && ruff format --check . && python style_check.py count_word tests
+```
+
+To fix most findings automatically:
+
+```shell
+ruff check --fix . && ruff format .
+```

@@ -17,10 +17,13 @@
     "fix": "biome check --fix src/",
     "fix:unsafe": "biome check --fix --unsafe src/",
     "fmt": "biome format --write src/",
+    "docs:import": "node scripts/import-docs.mjs",
+    "docs:check": "node scripts/import-docs.mjs --check",
     "prepare": "husky"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.1",
+    "@docusaurus/plugin-client-redirects": "3.10.1",
     "@docusaurus/preset-classic": "3.10.1",
     "@mdx-js/react": "^3.1.1",
     "clsx": "^2.1.1",
@@ -31,8 +34,7 @@
     "react-dom": "^19.2.7",
     "react-feather": "^2.0.10",
     "react-medium-image-zoom": "^5.4.8",
-    "styled-components": "^6.4.3",
-    "use-ackee": "^3.1.0"
+    "styled-components": "^6.4.3"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.1",

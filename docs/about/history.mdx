@@ -1,0 +1,261 @@
+---
+title: The story of ChRIS
+description: How ChRIS grew from a tool inside one children's hospital into an open platform for medical images, from the first version to the web page you sign in to today.
+---
+
+# The story of _ChRIS_
+
+:::info[Draft: needs an answer]
+This page names people and tells part of their story. Each of them should read it before it goes live.
+:::
+
+_ChRIS_ began with a doctor who could not get at the tools she needed.
+
+Ellen Grant was running a clinical division at Boston Children's Hospital. Researchers were publishing better and better programs for looking at the brain, and [she could not use them in the clinic](https://www.bu.edu/rhcollab/2018/06/19/chris-at-the-red-hat-summit). The programs existed. They sat on other people's computers, each with its own installation and its own habits, and almost none of them ever reached a patient.
+
+She brought in Rudolph Pienaar to build what was missing. Rudolph had watched the same thing from the other side. "I'd seen so much good software created in my academic career that could make a difference in the real world just go to waste," Rudolph [said later](https://research.redhat.com/blog/article/chris-five-years-later-the-groundbreaking-platform-levels-the-playing-field-for-advanced-analytics-and-ai-in-medicine/).
+
+Most of what has happened to _ChRIS_ since is another attempt at that one problem: how to bring a good program to the person who needs it.
+
+<Fig caption="One idea, rebuilt as the world around it changed.">
+  <Row>
+    <Card tone="you" title="2009">A web page for one laboratory</Card>
+    <Arrow />
+    <Card tone="you" title="2012">Feeds and plugins</Card>
+    <Arrow />
+    <Card tone="chris" title="2016">A server that other programs can use</Card>
+    <Arrow />
+    <Card tone="app" title="2018">Out of the hospital, into the cloud</Card>
+    <Arrow />
+    <Card tone="chris" title="2024">A new way to talk to it</Card>
+  </Row>
+</Fig>
+
+## A web page for one laboratory
+
+The first code we can find is dated 14 October 2009. Dan Ginsburg was the first engineer on the project, and the first thing Dan wrote was a page where you could pick a scan.
+
+Dan's trade was computer graphics: more than eight years at AMD, which makes graphics chips, and then software that lines up images for a machine that treats cancer with protons. The year before, Dan had also been one of the authors of a [programming guide](https://www.informit.com/authors/bio/50af1c93-6a70-4817-b76b-7f95f624e748) to OpenGL ES, which draws the graphics on phones. So the first _ChRIS_ was built by somebody who knew how to make a computer draw.
+
+Two days later you could browse through scans. Within two weeks you could choose what to do with one, send the work to the laboratory's computers, and watch the log as it ran. By the spring there were projects, a search, and rules about who could see what. It was written in <span style={{whiteSpace: 'nowrap'}}>C++</span> with a toolkit called Wt, an unusual choice for a web page, and it did the job for more than two years.
+
+The programs behind the page needed work too, and Dan did that as well. FreeSurfer, which maps the surface of the brain, got a way to spread a slow calculation over several graphics chips, and a tool called `mris_decimate` that makes a complicated surface simpler. It is still part of FreeSurfer. The Connectome Mapper, which traces the brain's wiring, learned to remember which steps were finished, so that it did not have to do them again.
+
+In early 2011 these two halves met. Dan made the browser draw in three dimensions, so that you could turn a brain and its wiring around on a web page, with nothing to install. That was new enough to [show at a conference](https://doi.org/10.3389/conf.fninf.2011.08.00095).
+
+Dan's last change to the program is from July 2011. A second book, the *OpenCL Programming Guide*, came out that same month, and Dan went back to graphics.
+
+Somewhere along the way the program got a name. The code from 2011 calls it the *Childrens Hospital Research Imaging System*: CHRIS.
+
+Look at what Dan built, and you can see everything that came later. Pick a scan, pick a program, watch it run, look at the result. Every version of _ChRIS_ since then has been a better way to do those four things.
+
+## Reloaded
+
+In May 2012 Nicolas Rannou began a new version, and Daniel Haehn, who had been keeping Dan's program alive, soon joined. They called it *ChRIS reloaded*.
+
+The letters now stood for *Children's Research Integration System*. It could fetch scans from a hospital's image archive, send work to a cluster of computers, and show the results in the browser.
+
+It also had two ideas that have outlived all of its code. Everybody knew how to read a social network, so _ChRIS_ borrowed the form. Your work appeared as a **feed**, a running record of what had been done. The programs that did the work were **plugins**. Both words are still in _ChRIS_ today, and they still mean nearly the same thing.
+
+In 2015 the team described the system in [its first paper](./cite.md).
+
+## Starting again
+
+*ChRIS reloaded* was one large program. The website, the data and the plugins all lived together, and they were hard to pull apart.
+
+In May 2016 the team started over. This time they did not build a website. They built a server, with a clear set of requests that any other program could send it. A website could use it, and so could a script, or something nobody had thought of yet. They called it the *ChRIS Ultron Back End*, which shortens to **CUBE**.
+
+CUBE is above all the work of Jorge Bernal-Rusiel. Jorge had already worked on *ChRIS reloaded*, set up the new server the day after it was born, and has written more of it than everybody else together. The first toolkit for writing plugins was Jorge's too, and so was the plugin store. There has not been a year since 2016 without Jorge's work in it. Most people who use _ChRIS_ never see CUBE, and that is a compliment: every feed, every file and every result on every screen in this story comes from it.
+
+A year later came the change that matters most to people who write software. Plugins became **containers**: sealed packages that hold a program and everything it needs. A plugin no longer had to be written in a certain language or installed by hand. If it ran in its container on the author's laptop, it could run in _ChRIS_.
+
+For a short time the project also had another name. A [2017 paper](https://arxiv.org/abs/1710.00734) calls it *CHIPS*, and describes "a distributed collection of interconnected components" running in the cloud. The name did not last. The design did.
+
+## Out of the hospital
+
+Meanwhile, _ChRIS_ had found friends. At Boston University, Rudolph was mentoring students in a cloud computing class taught with the Massachusetts Open Cloud. In 2016 engineers from Red Hat began to mentor _ChRIS_ class projects too, and in 2017 Red Hat joined the project.
+
+In March 2018 eight developers sat down in Red Hat's Boston office to learn to write plugins. Six weeks later Ellen Grant was on the main stage of the Red Hat Summit in San Francisco, explaining the project. "I'm a physician, not a computer scientist," she told them. That week Red Hat and the hospital [announced](https://www.redhat.com/en/about/press-releases/red-hat-collaborates-with-moc-and-bch-future-of-medical-imaging) that they would bring _ChRIS_ to the Massachusetts Open Cloud.
+
+By then the letters had changed their meaning too. In their third version the word *Children's* was gone, and _ChRIS_ stood for *ChRIS Research Integration System*: a name that contains itself, in an old programmers' tradition.
+
+The years that followed were busy. A plugin store opened. Students and interns came and went. In 2019 plugins could be joined into **pipelines**, so that a whole chain of steps ran as one.
+
+Then came 2020. That summer, as COVID-19 filled hospitals, the team packed a set of programs called COVID-Net as _ChRIS_ plugins. COVID-Net had been built by DarwinAI, a company in Canada, to look for signs of the disease in chest X-rays. Getting it into _ChRIS_ [took a few days](https://www.redhat.com/en/blog/whats-new-world-chris). It was there to inform doctors, and not to make a diagnosis. But it showed what the design was for.
+
+## A face for _ChRIS_
+
+A server has no face. Somebody had to give it one.
+
+Before there was a page, there were drawings. Máirín Duffy, a designer at Red Hat whom everybody calls Mo, began them in October 2017, and worked out with Rudolph, and later with Gideon Pinto, what _ChRIS_ should look like and how it should feel to use. Mo drew the logo, which is still at the top of this page, and the first icons and backgrounds. Then came the screens: how to sign in, how a list of feeds should look, what you should see when you open one, how to add a step. The [design folder](https://github.com/FNNDSC/cube-design) holds more than a thousand saved changes, and much of the thinking in the dashboard was done there first.
+
+The first person to turn those drawings into a working page was Rebeca Kerr. On 4 February 2019 *ChRIS_ui* was an empty project. Within days it had its colors, its backgrounds and its menus. Three weeks in, Rebeca had drawn the first feed as a tree. You could see at a glance what had been done to your images, click any step, and look at what came out.
+
+In April came a first viewer, so that you could leaf through a scan without leaving the page. It stood on [AMI](https://github.com/FNNDSC/ami), a set of tools for showing medical images in a browser, and most of AMI was the work of Nicolas Rannou, who had begun *ChRIS reloaded* seven years before.
+
+Rebeca's last change was on 30 April. It had taken twelve weeks, and the page already had the shape that people would know for years.
+
+That August Gideon Pinto joined, and for the next five years ChRIS_ui was Gideon's work above all: more than two thousand changes, far more than anybody else's. Gideon rebuilt the tree and added what people needed around it: a library for files, better viewers for scans, a search of the hospital's image archive, and pipelines you could start from the page.
+
+![ChRIS_ui in January 2021: a feed drawn as a tree, with the chosen step on the right and its files below](/img/history/chris-ui-2021.png)
+
+For most people who have used _ChRIS_, this *was* _ChRIS_. Chuan-Heng Hsiao maintained it after that, until 2026.
+
+## Help from far away
+
+Some of that page was written a long way from Boston.
+
+[Outreachy](https://www.outreachy.org) pays people to spend three months working on open source software, from wherever they live. It is for people who face bias or are underrepresented in the technical industry of their own country. _ChRIS_ took part in five rounds between 2021 and 2023, and eight interns came, several of them working from Kenya, Nigeria and Rwanda. Mo, Jennings Zhang and Gideon were among their mentors.
+
+| Round | Who | What they worked on |
+|---|---|---|
+| May 2021 | Alisamar Husain | Finding and fetching scans from a hospital's image archive, and a large part of the plugin store |
+| May 2021 | Sony Lomo | The plugin store: searching, sorting and its welcome page |
+| December 2021 | Eugine Ochung | ChRIS_ui, and the people and pipelines in the plugin store |
+| May 2022 | Mfon Nta | Tests that open ChRIS_ui by themselves, sign in and start an analysis |
+| December 2022 | Cynthia Iradukunda | Starting an analysis in fewer steps, and bringing the store's plugin pages into ChRIS_ui |
+| December 2022 | David Sopuruchukwu Obodo | The page that shows you one plugin and its versions |
+| December 2022 | Cornelia Ekpenyong | Which search engine would suit _ChRIS_ |
+| May 2023 | Emmanuel Taiwo | *ChRIS in a box*: a small _ChRIS_ that runs close to where the scans are made |
+
+To be chosen for Outreachy you first have to contribute something, so each round also brought first changes from people who were only applying. Eugine sent some to the store in May 2021, was not an intern that time, and came back to become one in December. Alisamar made more than a hundred changes to ChRIS_ui, and stayed until October, well after the summer was over. Cynthia was still sending improvements in June, about three months after the internship had ended, and [wrote about the work](https://dev.to/cynthia-developer/my-experience-contributing-to-the-chris-project-2eb1) for others who might like to try.
+
+## Making it easier to live with
+
+A system can be powerful and still be miserable to install. In November 2020 Jennings Zhang wrote a small project to start _ChRIS_ on one computer "without the shenanigans". It was for people who say, in the words of its first page, "I don't care about anything, just work". It grew into [miniChRIS](../run/minichris.md), and it is still the quickest way to have a _ChRIS_ of your own.
+
+In 2022 Jennings turned to the people who write plugins. Until then a plugin had to be built around _ChRIS_. Now an ordinary Python program needed only a few extra lines. That is still [how plugins are made](../plugins/create.md).
+
+Jennings used _ChRIS_ as a scientist too, to measure a thin layer in the brain before birth. The work needed many runs with small differences between them, and a record of every one.
+
+In July 2024 Jennings began serie. Together with Hasura, a program that watches the database, it lets _ChRIS_ [start an analysis by itself](./architecture.mdx#by-itself) when the right kind of scan arrives. The example that Jennings wrote for it was the leg-length measurement.
+
+The server kept growing up underneath. By 2024 people could work in groups, and decide who could see a file, a folder or a feed.
+
+## A program reaches the clinic
+
+A platform is only as good as what runs on it. Much of what runs on _ChRIS_ was made by Sandip Samal.
+
+Sandip came to the project from a cloud computing class and joined the team in early 2020. The first plugins followed within weeks: programs that learn to find the parts of the brain in a scan. Many more came after, and a good number of them do the work that nobody notices until it is missing, such as unpacking scans, converting them and taking patients' names out of them.
+
+Arushi Vyas joined in May 2020, and in the next ten months worked on twelve plugins. Nine of them were Arushi's from the first line.
+
+Most of them solve the same problem: a picture made by one program cannot be opened by the next.
+
+- **Out of FreeSurfer.** FreeSurfer labels each part of a brain, but saves the result in a format of its own. [pl-mgz2imageslices](https://github.com/FNNDSC/pl-mgz2imageslices) takes such a file apart and gives you a folder of ordinary pictures for each part of the brain. [pl-pfdorun_mriconvert](https://github.com/FNNDSC/pl-pfdorun_mriconvert) runs FreeSurfer's own converter.
+- **Back to the hospital.** [pl-medcon](https://github.com/FNNDSC/pl-medcon) takes a NIfTI file, the kind that researchers use, and makes it into DICOM, the kind that a hospital's systems read.
+- **Into pictures you can look at.** Jorge had begun [pl-med2img](https://github.com/FNNDSC/pl-med2img) in 2017, to turn scans into ordinary pictures. Arushi took it over, and is named as its author today.
+- **Many at once.** [pl-pfdo_med2img](https://github.com/FNNDSC/pl-pfdo_med2img), [pl-pfdo_mgz2img](https://github.com/FNNDSC/pl-pfdo_mgz2img) and [pl-pfdorun_imgmagick](https://github.com/FNNDSC/pl-pfdorun_imgmagick) walk through a whole tree of folders and do the work on every file they find.
+
+The very first was the plainest. [pl-dsdircopy](https://github.com/FNNDSC/pl-dsdircopy) copies folders from one place to another, and nothing else. It is still at work: when you close a *berth* in [chell](../use/chell/commands.md), a folder where you work on files outside _ChRIS_, this is the plugin that brings your results back in. Arushi also wrote down, step by step, how to go from a FreeSurfer result to pictures.
+
+Then a doctor came with an itch to scratch.
+
+Andy Tsai is a radiologist at Boston Children's Hospital. Some children have one leg longer than the other, and somebody has to measure both legs on an X-ray, again and again as the child grows. Andy called it ["a cognitively simple but time-consuming task"](https://doi.org/10.1007/s00247-021-05004-z), and did something about it. With hundreds of X-rays, marked by hand, Andy trained a program to find the points to measure between. The paper came out in 2021 with one author.
+
+Many good programs stop there, with a paper. This one had somewhere to go. In 2022 Sandip and Rudolph began to build leg measurement into _ChRIS_. One plugin finds the landmarks. Another draws the result on the picture, where a radiologist can check it. Joined together, they ran inside Boston Children's Hospital, first quietly in the background and then in live clinical use. In 2025 the [study was published](./who-uses-chris.md), with Andy as its first author and Sandip and Rudolph among the others.
+
+Neither side could have done it alone. Andy knew which question was worth answering, and what a right answer looks like. Sandip and Rudolph knew how to get a program from a researcher's computer to a radiologist's screen, and keep it running there. This is what _ChRIS_ is for: the clinic brings the problem, research brings the tools, and there is a place for them to meet.
+
+It was the result the whole story had been leading to. A good program had reached the people who needed it, and one of those people had started it.
+
+## A kitchen, and a new front door
+
+There was one more problem, and it was an old one. CUBE could do a great deal, but talking to it was hard work. To do something as simple as "take this scan and run that plugin", a program had to send a long chain of requests, each waiting for the last. Everyone who built something for _ChRIS_ had to solve this again from the beginning.
+
+In June 2024 Rudolph set out to solve it once. The work began with a small command-line tool called *chili*, and under it a layer called *cumin*, whose only job was to talk to CUBE so that nothing else would have to. Later came *salsa*, which did something more surprising: it made all of _ChRIS_ look like folders and files. On top went *chell*, a shell. In it your scans are in a folder, every plugin is a command, and a running job is something you can list.
+
+By then there was a lot of food in the kitchen. In June 2026 the pieces moved into one project called **mise**, after *mise en place*, the cook's habit of having everything ready before the cooking starts.
+
+At first mise was for people who like to type. But it had been planned from the start to serve a web page too, and that took some surgery. The shell was really two things in one: a screen to type on, and an engine that did the work. In the summer of 2026 the engine was lifted out. It could now run on a server and answer to more than one screen at a time.
+
+That made **ARGUS** possible. ARGUS is a web page with a command line at its center. Press a button, and ARGUS runs the command you could have typed. Type the command, and the page follows. It first ran in August 2026. A month later it had a front door, *porter*, which is the page where you sign in.
+
+## What's in a name
+
+People who meet _ChRIS_ for the first time soon ask about the names. There is a system to them, and a sense of humor.
+
+It starts with _ChRIS_ itself. In 2011 the letters stood for *Childrens Hospital Research Imaging System*, and in 2012 for *Children's Research Integration System*. Then they became *ChRIS Research Integration System*. Ask what the first word of that means, and you are back where you started.
+
+Programmers have loved this joke for a long time. The best-known example is GNU, which stands for *GNU's Not Unix*. A name like that is called a **recursive** acronym: it has itself inside it. When the kitchen was built, the joke became a rule. Every part is named after something you would find in a kitchen, and every name has to explain itself by using itself.
+
+| Name | What it stands for | What it does |
+|---|---|---|
+| **cumin** | *Cumin Underpins Management Infrastructure Needs* | Talks to CUBE, so that nothing else has to |
+| **salsa** | *Salsa Abstracts Logic Service Assets* | Makes _ChRIS_ look like folders and files |
+| **chili** | *ChILI handles Intelligent Line Interactions* | The single commands |
+| **brasa** | *BRASA Runs Abstracted Shell Actions* | The engine. *Brasa* is the glowing coals that everything cooks on |
+| **chell** | *ChELL Executes Layered Logic* | The shell that you type in |
+
+*mise* has no hidden letters. It is the French *mise en place*: everything in its place before the cooking starts.
+
+The screens and the services around them look out to sea instead, because they serve HARBOR, and for those the names go back to ancient Greece.
+
+- **ARGUS** was the watchman with a hundred eyes, some of them always open. In _ChRIS_, ARGUS is the page that watches your files, your programs and your image archive at the same time. Its letters say *ARGUS Renders Graphical User Surfaces*.
+- **CALYPSO** lives on an island in the *Odyssey*, where the traveler finds shelter. The name comes from the Greek word for "to conceal". Here it is the part that keeps your session safe while you are away, and it is being built to understand plain language too. What it hides is the difficulty, never the result. In full: *CALYPSO Accepts Language, Yielding Permitted Shell Operations*.
+- **PHAROS** was the lighthouse of Alexandria, one of the seven wonders of the ancient world. Here it is the quieter of the two looks that ARGUS can wear.
+
+A few names simply mean what they say. **porter** opens the door and lets you in. **tug** is the small boat that moves a big ship into its berth, and it does that for a whole _ChRIS_. **stratus** is a kind of cloud, and it is what puts a _ChRIS_ [into one](../run/stratus.md).
+
+## Why it looks like a starship
+
+People who open ARGUS for the first time often have the same thought: *I have seen this before.* They have, on television.
+
+![ARGUS in its LCARS look: rounded colored bars frame a console and a list of files](/img/argus/lcars.png)
+
+The look is called **LCARS**. It is the computer on the starship *Enterprise*. Michael Okuda designed it for *Star Trek: The Next Generation* in 1987: flat panels, warm colors, long curved corners, and not one window lying on top of another.
+
+It came to _ChRIS_ by way of a slide show. In late 2025 Rudolph was writing [slidedown](https://github.com/FNNDSC/slidedown), a tool that turns plain text into slides, and gave it a *Star Trek* theme. Two months later the same look was on an early trial of ARGUS, and it stayed.
+
+It stayed for three reasons. The first was that it fits. Somebody who watches over scans and running programs wants what that crew wanted: everything in view, everything in its place. The second was discipline. Nothing may overlap, a color has to mean something, and the frame itself is the control. Aircraft cockpits and radiology workstations came to the same rules on their own. The third reason was honest: it tells you at once what kind of instrument this is.
+
+ARGUS started inside a free template from [TheLCARS.com](https://www.thelcars.com), and was later redrawn until none of the template was left. The thanks stayed, at the foot of the page. So did the beeps.
+
+Two weeks after its first flight ARGUS got a second look, this one entirely its own. **PHAROS** is named after the lighthouse of Alexandria. LCARS keeps its frame in view. PHAROS, redrawn for the new year, folds the controls away and leaves you with your work. You can [change from one to the other](../use/argus.mdx) whenever you like.
+
+And if you type `trek` in the console, the page turns into the bridge of a ship, and you are playing a space game from the 1970s. It is of no medical use at all.
+
+## Two faces, one _ChRIS_
+
+ChRIS_ui and ARGUS show you the same feeds, the same files and the same plugins, because both of them ask CUBE. They start from different questions.
+
+| | ChRIS_ui | ARGUS |
+|---|---|---|
+| The question it asks | What does my analysis look like? | What do I want to do next? |
+| At the center | The feed, drawn as a tree | A command line, with panes around it |
+| How you work | You click | You click or type, and each shows you the other |
+| How it talks to CUBE | Directly. It had to solve the long chains of requests by itself | Through mise, which solves them once for every screen and script |
+| What it needs | Only CUBE, and a browser | Also porter, which keeps your session running |
+| Where it began | 2019, as the web page for _ChRIS_ | 2026, as a web page for mise |
+
+ARGUS owes a good deal to the older page. When it was designed, ChRIS_ui was the checklist: what people could already do there was what ARGUS would have to learn. Mo and Gideon had shown what those things were.
+
+These pages now teach ARGUS. If you know ChRIS_ui, [this page shows you where everything went](../start/from-chris-ui.md).
+
+## Losing a server, and what it taught
+
+In October 2026 the public _ChRIS_ went down.
+
+It had been running on the New England Research Cloud, and it held the only complete list of _ChRIS_ plugins. When the server went, the list went too. Tools that had nothing to do with that server stopped working.
+
+On the first of November a new public _ChRIS_ came up somewhere else, built from a script, so that it can be built again. The list of plugins now [lives in the open](https://github.com/FNNDSC/chris-plugins), where no single server owns it. Losing a server should never again mean losing the map.
+
+## Where the story is now
+
+That same month brought the biggest step yet. HARBOR, a project led by Boston Children's Hospital and the University of Utah, [announced an award](https://www.harborhealth.cloud/) of up to $42 million from ARPA-H, the US Advanced Research Projects Agency for Health. Its aim is to connect hospitals, researchers and the people who build AI. _ChRIS_ is part of it.
+
+It is a long way from a web page for one laboratory. But the question has not changed since the day a doctor could not get at the tools she needed. There are more good programs than ever. _ChRIS_ is still about getting them to the people who need them.
+
+If you want to know how the machinery changed along the way, read [how the parts changed](./architecture-history.mdx). If you would like to be part of what happens next, [try it](../start/get-access.mdx), [write a plugin](../plugins/create.md) or [say hello](./help.md).
+
+## Where this comes from
+
+This story is told from public sources:
+
+- **The code.** Dan Ginsburg's [first ChRIS](https://github.com/FNNDSC/web), ChRIS reloaded, [CUBE](https://github.com/HARBOR-Medical-AI/ChRIS_ultron_backEnd), [miniChRIS](https://github.com/FNNDSC/miniChRIS-docker), the [plugin template](https://github.com/FNNDSC/python-chrisapp-template) and [mise](https://github.com/HARBOR-Medical-AI/ChRIS-mise), which also has [its own history](https://github.com/HARBOR-Medical-AI/ChRIS-mise/blob/main/docs/history.adoc).
+- **The screens.** Mo Duffy's [designs](https://github.com/FNNDSC/cube-design), [ChRIS_ui](https://github.com/FNNDSC/ChRIS_ui), and the design notes for [ARGUS](https://github.com/HARBOR-Medical-AI/ChRIS-mise/blob/main/docs/argus.adoc). LCARS and *Star Trek* belong to CBS Studios and Paramount, who have no part in _ChRIS_.
+- **The people.** Dan Ginsburg's [author page](https://www.informit.com/authors/bio/50af1c93-6a70-4817-b76b-7f95f624e748), and Outreachy's lists of interns for [May 2021](https://www.outreachy.org/alums/2021-05/), [December 2021](https://www.outreachy.org/alums/2021-12/), [May 2022](https://www.outreachy.org/alums/2022-05/), [December 2022](https://www.outreachy.org/alums/2022-12/) and [May 2023](https://www.outreachy.org/alums/2023-05/).
+- **The papers**, listed on [Cite ChRIS](./cite.md).
+- **Boston University and Red Hat.** The [project page](https://www.bu.edu/rhcollab/?p=109) with its timeline, the [2018 Summit](https://www.bu.edu/rhcollab/2018/06/19/chris-at-the-red-hat-summit), the [first code lab](https://www.bu.edu/rhcollab/2018/04/30/chris-code-lab-event-report/), [COVID-Net](https://www.redhat.com/en/blog/whats-new-world-chris) and [ChRIS five years later](https://research.redhat.com/blog/article/chris-five-years-later-the-groundbreaking-platform-levels-the-playing-field-for-advanced-analytics-and-ai-in-medicine/).
+
+Were you there, and do you remember it differently? [Tell us](./help.md).

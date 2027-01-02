@@ -1,0 +1,62 @@
+---
+title: Make a plugin
+description: What a ChRIS plugin is, the three kinds of plugin, and the path from your program to a plugin that others can run.
+---
+
+# Make a plugin
+
+A plugin is how a program gets into _ChRIS_. If you have a program that reads some files and writes some files, you can make it a plugin. People can then run it from a browser, without installing it.
+
+## What a plugin is
+
+A plugin is a container image with one command in it. The command has this form:
+
+```shell
+commandname [--settings ...] /path/to/inputs /path/to/outputs
+```
+
+_ChRIS_ puts the input files in the first folder, runs the command, and keeps what it finds in the second. The program does not need to know anything about _ChRIS_.
+
+## The path
+
+<Fig caption="From an idea to a plugin that people run. The template prepares steps 1, 3 and 4 for you, and pf_build does step 1.">
+  <Row>
+    <Card n={1} tone="you" title="Start from the template">A new repository, ready to run</Card>
+    <Arrow />
+    <Card n={2} tone="you" title="Write your code">One function that reads and writes files</Card>
+    <Arrow />
+    <Card n={3} tone="plain" title="Test it">On your own computer</Card>
+    <Arrow />
+    <Card n={4} tone="app" title="Release">Push a version tag; GitHub builds the image</Card>
+    <Arrow />
+    <Card n={5} tone="chris" title="Register">ChRIS lists it, and people run it</Card>
+  </Row>
+</Fig>
+
+- New program: [Create a plugin](./create.md), with [pf_build](./create/pf_build.mdx) or from the template
+- You have a Python program already: [Convert an existing Python app](./convert_python_app.md)
+- Chain plugins that exist: [Build a pipeline](./build-a-pipeline.md)
+
+Check the [catalog](../use/catalog.md) first. Someone may have made it.
+
+## Three kinds of plugin {#types-of-plugins}
+
+| Kind | What it does | Example |
+|---|---|---|
+| **ds** (data synthesis) | Reads input files and writes output files. Almost every plugin is this kind. | [pl-dcm2niix](https://github.com/FNNDSC/pl-dcm2niix) converts DICOM to NIfTI |
+| **fs** (feed synthesis) | Writes output with no input. It starts an analysis. | [pl-create_tetra](https://github.com/FNNDSC/pl-create_tetra) makes a sphere |
+| **ts** (topology synthesis) | Joins the outputs of several steps into one. _ChRIS_ treats it specially, and you will rarely write one. | [pl-topologicalcopy](https://github.com/FNNDSC/pl-topologicalcopy) |
+
+### _ds_ plugins {#ds-type-plugins}
+
+```shell
+commandname [--settings ...] inputdir/ outputdir/
+```
+
+### _fs_ plugins
+
+```shell
+commandname [--settings ...] outputdir/
+```
+
+[What ChRIS does with a plugin](./create/concepts.md) explains the rules a plugin follows, and why.

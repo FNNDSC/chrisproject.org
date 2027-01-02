@@ -1,0 +1,100 @@
+---
+title: Users
+description: How an administrator adds a ChRIS account, changes its password, switches it off, and makes somebody an administrator.
+---
+
+# Users
+
+If people sign in with the accounts of your institution, make and remove the accounts [there](./authentik-ldap.md). _ChRIS_ makes its own copy the first time a person signs in. This page is for accounts that exist only in _ChRIS_.
+
+Most of this page uses [the administration page](./index.mdx#where). `chell` has a command `sudo user`, but it does not work with the current _ChRIS_ server yet: see [what is missing](./chell.md#missing-in-server).
+
+On the administration page, users are called **User proxys**.
+
+## Add a user {#add}
+
+1. Open [the administration page](./index.mdx#where) and press **Add** beside **User proxys**.
+2. Type a user name of 4 to 32 characters. It cannot be changed later.
+3. Type an email address and a first password. The password is readable while you type it.
+4. Under **Groups**, select **`all_users` and `pacs_users`**, with Ctrl, or Command on a Mac. Leave out `pacs_users` if this person may not see images from the PACS.
+5. Leave **Active** on, and press **Save**.
+
+![The form to add a user, with the groups all_users and pacs_users selected](/img/admin/add-user.png)
+
+:::warning[Do not forget the groups]
+
+The form does not select any group for you. Somebody who is not in `all_users` cannot see what is shared with everyone.
+
+:::
+
+With `curl`, the new account gets both groups by itself:
+
+```shell
+curl https://cube.example.org/api/v1/users/ \
+    -H 'Content-Type: application/json' \
+    -d '{"username": "maria", "email": "maria@example.org", "password": "a first password"}'
+```
+
+If the answer is `Method "POST" not allowed`, this way is [switched off](#sign-up), as it should be on most servers.
+
+To make many accounts when you set up a server, list them for [chrisomatic](https://github.com/FNNDSC/chrisomatic), which [miniChRIS](../run/minichris/how-to.md#add-plugins) includes. A server made with [stratus](../run/stratus.md) has its own command, `chris user add`.
+
+## Change a password {#password}
+
+People cannot reset a password that they have forgotten. An administrator sets a new one:
+
+1. On the administration page, press **User proxys** and then the name.
+2. The **Password** box holds a long code, not the password. Delete all of it and type the new password.
+3. Press **Save**.
+
+Or use the API, as `chris`. Other administrators cannot. You need the person's number, which `group members all_users` shows in the console. For number 4:
+
+```shell
+curl -u chris -X PUT https://cube.example.org/api/v1/users/4/ \
+    -H 'Content-Type: application/json' \
+    -d '{"email": "maria@example.org", "password": "a new password"}'
+```
+
+Always write both. This replaces the email address too.
+
+For the account `chris`, change the [configuration](./index.mdx#who) instead.
+
+## Switch an account off {#disable}
+
+When a person leaves, switch the account off. Do not delete it.
+
+1. On the administration page, press **User proxys** and then the name.
+2. Take the tick away from **Active**, and press **Save**.
+
+The person can no longer sign in, and a program that still holds their token is refused. Their files and analyses stay, and so does everything they shared. Put the tick back to let them in again.
+
+## Delete an account {#delete}
+
+:::danger[This deletes the person's work]
+
+Deleting an account deletes their files and all their analyses, also those they shared with others. If they added steps to another person's analysis, those go too, with everything that follows them. You cannot undo it.
+
+:::
+
+Press **Delete** at the bottom of the person's page. _ChRIS_ first shows a list of everything that will go. Read the numbers beside **Feeds** and **Plugin instances**: those are the analyses and the steps.
+
+## Make somebody an administrator {#administrator}
+
+On the person's page:
+
+- **Staff status** lets them add plugins and compute resources and change groups, with `sudo` or the API.
+- **Superuser status** together with **Staff status** lets them do everything on the administration page.
+
+See [who can do what](./index.mdx#who).
+
+## Stop people from making their own accounts {#sign-up}
+
+A _ChRIS_ server can let anyone who reaches it make an account, without signing in first. Unless you want that, set this in the server's configuration:
+
+```yaml
+DISABLE_USER_ACCOUNT_CREATION: "true"
+```
+
+The [Helm chart](../run/helm.md) does this for you. miniChRIS does not, because it is only for trying _ChRIS_.
+
+When it is set, you can still add users on the administration page.

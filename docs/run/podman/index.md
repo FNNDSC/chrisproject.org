@@ -1,9 +1,16 @@
 ---
-title: "Podman"
-sidebar_position: 0
+title: "ChRIS on Podman (2025)"
+unlisted: true
+description: Start ChRIS on a Linux laptop with Podman in place of Docker.
 ---
 
 # _ChRIS_ on Podman
+
+:::warning[From 2025]
+
+This page is out of date. It starts an old version of _ChRIS_, from February 2025, without ARGUS. To run _ChRIS_ on your own computer, use [miniChRIS](../minichris.md), which now runs on Podman too.
+
+:::
 
 ## Introduction
 

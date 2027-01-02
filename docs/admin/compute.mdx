@@ -1,0 +1,48 @@
+---
+title: Compute resources
+description: How to tell ChRIS where jobs run, set a time limit for them, and choose which plugins run where.
+---
+
+# Compute resources
+
+A compute resource is a place where plugins run: the same machine, a cluster, or a machine with GPUs. Each one has a small service, `pfcon`, that receives jobs from _ChRIS_. A _ChRIS_ can have several, and each plugin has a list of the ones it may use. [How a plugin runs](../about/architecture.mdx#plugins) shows the two kinds, in-network and out-of-network.
+
+Everyone can see them in the console:
+
+```shell
+compute list --table
+compute inspect 1
+```
+
+A person chooses one when they run a plugin, with `--compute` and its name.
+
+## Add one {#add}
+
+First install `pfcon` in the new place. The [Helm chart](../run/helm.md) includes it. There is [no command in `chell` yet](./chell.md#missing-in-chell) to add the compute resource. On [the administration page](./index.mdx#where), press **Add** beside **Compute resources**:
+
+![The form to add a compute resource](/img/admin/add-compute-resource.png)
+
+| Box | What to type |
+|---|---|
+| **Name** | A short name. People type it after `--compute`. |
+| **Compute url** | The address of `pfcon`, as the _ChRIS_ server reaches it. It ends in `/api/v1/`. |
+| **Compute auth url**, **Compute auth token** | Leave them as they are. |
+| **Compute user**, **Compute password** | The name and password that `pfcon` was installed with |
+| **Description** | What is special about it, such as "has GPUs" |
+| **Max job exec seconds** | The longest that a job may take, in seconds. `-1` is no limit. |
+
+When you press **Save**, _ChRIS_ signs in to `pfcon` to try the address and the password. If that fails, nothing is saved and the page says why.
+
+New compute resources have no plugins. [Say which plugins may run there](#plugins).
+
+## Say where a plugin may run {#plugins}
+
+On the administration page, press **Plugins** and then the plugin. Select its compute resources, and press **Save**.
+
+For many plugins at once, name the places when you [add them](./plugins.mdx#many).
+
+## Change or remove one {#change}
+
+Press **Compute resources** and then its name. To change the time limit or the password, type the new one and press **Save**.
+
+_ChRIS_ refuses to delete a compute resource while a plugin has no other place to run, and lists the numbers of those plugins. Give them another place first. Let the jobs there finish before you delete it: _ChRIS_ loses contact with jobs that are still running.

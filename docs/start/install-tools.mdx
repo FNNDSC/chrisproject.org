@@ -1,0 +1,873 @@
+---
+title: Install the tools
+description: How to install the programs that these pages use, such as git, Docker and npm, on Fedora, Ubuntu, Debian, Android, macOS and Windows.
+---
+
+{/* Links to these sections are added to other pages by src/remark/install-help.mjs. Keep the section names in step with it. */}
+
+# Install the tools
+
+Some pages ask you to type commands in a terminal. This page shows how to install the programs they use. Install only the ones your page asks for. To use _ChRIS_ in the browser, you need none of them.
+
+Choose your system once, in any of the boxes below. The others follow.
+
+On Ubuntu and Debian, run `sudo apt update` first. On Android, [choose and set up a terminal](#android) first. On macOS, [install Homebrew](#homebrew) first. On Windows, [install Ubuntu](#windows) first.
+
+## Node.js, with npm and npx {#node}
+
+Runs `chell` and `stratus`. You need version 20.12 or later.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install nodejs npm
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install nodejs
+```
+
+The first line adds the package source of NodeSource. The `nodejs` package of Ubuntu and Debian themselves can be too old, and it leaves out `npm`.
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install nodejs-lts
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install nodejs
+```
+
+The first line adds the package source of NodeSource. The `nodejs` package of Debian itself leaves out `npm`.
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install node
+```
+
+</TabItem>
+</Tabs>
+
+Check it: `node --version`
+
+## chell {#chell}
+
+The command line of _ChRIS_. Install [Node.js](#node) first.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo npm install -g @fnndsc/chell
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+sudo npm install -g @fnndsc/chell
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+npm install -g @fnndsc/chell
+```
+
+`npm` warns that it did not run some install scripts. `chell` works without them. If Termux then says `bad interpreter`, run this once:
+
+```shell
+termux-fix-shebang "$(readlink -f "$(command -v chell)")"
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo npm install -g @fnndsc/chell
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+npm install -g @fnndsc/chell
+```
+
+</TabItem>
+</Tabs>
+
+Check it: `chell --version`. To use it, read [chell, in a terminal](../use/chell.md).
+
+## git {#git}
+
+Copies a project from GitHub to your computer, and sends your changes back.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install git
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+sudo apt install git
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install git
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install git
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install git
+```
+
+</TabItem>
+</Tabs>
+
+## Docker, with Compose {#docker}
+
+Runs the containers that _ChRIS_ and its plugins are made of.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+```
+
+Log out and in again, so that you can use `docker` without `sudo`. Anyone who can do that can control the whole computer.
+
+This is Docker's own install script. For a server, follow [Docker's guide for Fedora](https://docs.docker.com/engine/install/fedora/). Fedora also has [Podman](#podman), which works in place of Docker.
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo usermod -aG docker $USER
+```
+
+Log out and in again, so that you can use `docker` without `sudo`. Anyone who can do that can control the whole computer.
+
+This is Docker's own install script. For a server, follow Docker's guide for [Ubuntu](https://docs.docker.com/engine/install/ubuntu/) or [Debian](https://docs.docker.com/engine/install/debian/).
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+Docker does not run in Termux: it needs parts of Linux that Android keeps to itself. Run it on a computer, and reach that computer from your phone with [`ssh`](#ssh). [Reach it from another computer](../run/minichris/how-to.md#reach-it-from-another-computer) shows how for miniChRIS.
+
+On Android 17 or later, Docker does run in [Android's own Terminal app](#android-terminal).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+First give the app more memory: in its settings, set **Memory size** to about 4 GB. What it has at first, about 1 GB, is too little for Docker. If you need more space, use **Disk resize** there. Then:
+
+```shell
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo usermod -aG docker $USER
+```
+
+Close the Terminal app and open it again, so that you can use `docker` without `sudo`.
+
+An image must be made for ARM processors to run on a phone. Many plugins are made only for Intel and AMD: see [Images for several processors](../plugins/multiarch.md).
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install --cask docker-desktop
+```
+
+Then open Docker Desktop once. You can also [download it](https://docs.docker.com/desktop/setup/install/mac-install/).
+
+</TabItem>
+</Tabs>
+
+Check it: `docker run --rm hello-world` and `docker compose version`
+
+## Podman {#podman}
+
+Works in place of Docker, and needs no `root`. miniChRIS also needs the program `docker-compose`.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install podman docker-compose
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+On Ubuntu:
+
+```shell
+sudo apt install podman docker-compose-v2
+sudo ln -s /usr/libexec/docker/cli-plugins/docker-compose /usr/local/bin/docker-compose
+```
+
+On Debian 13:
+
+```shell
+sudo apt install podman docker-compose
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+Podman does not run in Termux, for the same reason as [Docker](#docker). Use [Android's own Terminal app](#android-terminal).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+Give the app more memory first, as for [Docker](#docker). Then:
+
+```shell
+sudo apt install podman docker-compose
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install podman docker-compose
+podman machine init
+podman machine start
+```
+
+</TabItem>
+</Tabs>
+
+Check it: `podman run --rm hello-world` and `docker-compose version`. Then read [Use Podman](../run/minichris/how-to.md#use-podman).
+
+## uv {#uv}
+
+Installs Python and the packages a plugin needs.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install uv
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Then open a new terminal.
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install uv
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Then open a new terminal.
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install uv
+```
+
+</TabItem>
+</Tabs>
+
+Check it: `uv --version`
+
+## Python, with pip {#python}
+
+If you only want to make a plugin, [uv](#uv) is enough: it gets Python for you.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install python3 python3-pip
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+sudo apt install python3 python3-pip python3-venv
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install python
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install python3 python3-pip python3-venv
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install python3
+```
+
+</TabItem>
+</Tabs>
+
+Check it: `python3 --version`
+
+## curl {#curl}
+
+Sends a request to a web address.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install curl
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+sudo apt install curl
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install curl
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install curl
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+macOS comes with `curl`.
+
+</TabItem>
+</Tabs>
+
+## jq {#jq}
+
+Reads the answers of the _ChRIS_ API.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install jq
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+sudo apt install jq
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install jq
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install jq
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install jq
+```
+
+</TabItem>
+</Tabs>
+
+## DCMTK {#dcmtk}
+
+Has `echoscu`, which checks that a receiver of scans can be reached.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install dcmtk
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+sudo apt install dcmtk
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install dcmtk
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install dcmtk
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install dcmtk
+```
+
+</TabItem>
+</Tabs>
+
+## gh, the GitHub command line {#gh}
+
+Creates repositories and stores their secrets. `ci_setup` uses it.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install gh
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+sudo apt install gh
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install gh
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install gh
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install gh
+```
+
+</TabItem>
+</Tabs>
+
+Then log in once: `gh auth login`
+
+## ssh {#ssh}
+
+Opens a terminal on another computer.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install openssh-clients
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+sudo apt install openssh-client
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install openssh
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+sudo apt install openssh-client
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+macOS comes with `ssh`.
+
+</TabItem>
+</Tabs>
+
+## kubectl {#kubectl}
+
+Controls a Kubernetes cluster.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install kubernetes-client
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+curl -LO "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/$(dpkg --print-architecture)/kubectl"
+sudo install kubectl /usr/local/bin/
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install kubectl
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -LO "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/$(dpkg --print-architecture)/kubectl"
+sudo install kubectl /usr/local/bin/
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install kubernetes-cli
+```
+
+</TabItem>
+</Tabs>
+
+Check it: `kubectl version --client`
+
+## oc {#oc}
+
+Controls an OpenShift cluster.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+curl -LO https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz
+tar xzf openshift-client-linux.tar.gz oc
+sudo install oc /usr/local/bin/
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+curl -LO https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz
+tar xzf openshift-client-linux.tar.gz oc
+sudo install oc /usr/local/bin/
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+Termux does not have `oc`. Use [Android's own Terminal app](#android-terminal), or a computer that you reach with [`ssh`](#ssh).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -LO https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux-arm64.tar.gz
+tar xzf openshift-client-linux-arm64.tar.gz oc
+sudo install oc /usr/local/bin/
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install openshift-cli
+```
+
+</TabItem>
+</Tabs>
+
+On an ARM computer with Linux, the file is `openshift-client-linux-arm64.tar.gz`. Check it: `oc version --client`
+
+## Helm {#helm}
+
+Installs _ChRIS_ on Kubernetes. You need version 3.8 or later.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install helm
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+```shell
+pkg install helm
+```
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install helm
+```
+
+</TabItem>
+</Tabs>
+
+Check it: `helm version --short`
+
+## Helmfile {#helmfile}
+
+Keeps the settings of your Helm releases in one file. Install [Helm](#helm), [`curl`](#curl) and [`jq`](#jq) first.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+VERSION=$(curl -s https://api.github.com/repos/helmfile/helmfile/releases/latest | jq -r .tag_name)
+curl -L https://github.com/helmfile/helmfile/releases/download/$VERSION/helmfile_${VERSION#v}_linux_amd64.tar.gz | tar xz helmfile
+sudo install helmfile /usr/local/bin/
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+```shell
+VERSION=$(curl -s https://api.github.com/repos/helmfile/helmfile/releases/latest | jq -r .tag_name)
+curl -L https://github.com/helmfile/helmfile/releases/download/$VERSION/helmfile_${VERSION#v}_linux_amd64.tar.gz | tar xz helmfile
+sudo install helmfile /usr/local/bin/
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+Termux does not have Helmfile. Use [Android's own Terminal app](#android-terminal), or a computer that you reach with [`ssh`](#ssh).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+```shell
+VERSION=$(curl -s https://api.github.com/repos/helmfile/helmfile/releases/latest | jq -r .tag_name)
+curl -L https://github.com/helmfile/helmfile/releases/download/$VERSION/helmfile_${VERSION#v}_linux_arm64.tar.gz | tar xz helmfile
+sudo install helmfile /usr/local/bin/
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+```shell
+brew install helmfile
+```
+
+</TabItem>
+</Tabs>
+
+On an ARM computer with Linux, write `linux_arm64` in place of `linux_amd64`. Check it: `helmfile --version`
+
+## Apptainer {#apptainer}
+
+Runs containers on computers where you may not use Docker, such as a shared cluster. There, ask first: it is often installed already.
+
+<Tabs groupId="system" queryString>
+<TabItem value="fedora" label="Fedora">
+
+```shell
+sudo dnf install apptainer
+```
+
+</TabItem>
+<TabItem value="debian" label="Ubuntu / Debian">
+
+On Ubuntu:
+
+```shell
+sudo add-apt-repository ppa:apptainer/ppa
+sudo apt install apptainer
+```
+
+On Debian 13, with [`curl`](#curl) and [`jq`](#jq) installed:
+
+```shell
+V=$(curl -s https://api.github.com/repos/apptainer/apptainer/releases/latest | jq -r .tag_name)
+curl -fLo apptainer.deb "https://github.com/apptainer/apptainer/releases/download/$V/apptainer_${V#v}-trixie+_$(dpkg --print-architecture).deb"
+sudo apt install ./apptainer.deb
+```
+
+</TabItem>
+<TabItem value="android" label="Android (Termux)">
+
+Apptainer does not run in Termux, for the same reason as [Docker](#docker). Use [Android's own Terminal app](#android-terminal).
+
+</TabItem>
+<TabItem value="terminal" label="Android (Terminal)">
+
+Install [`curl`](#curl) and [`jq`](#jq) first.
+
+```shell
+V=$(curl -s https://api.github.com/repos/apptainer/apptainer/releases/latest | jq -r .tag_name)
+curl -fLo apptainer.deb "https://github.com/apptainer/apptainer/releases/download/$V/apptainer_${V#v}-trixie+_$(dpkg --print-architecture).deb"
+sudo apt install ./apptainer.deb
+```
+
+</TabItem>
+<TabItem value="macos" label="macOS">
+
+Apptainer needs Linux. Use [Docker](#docker) instead.
+
+</TabItem>
+</Tabs>
+
+Check it: `apptainer --version`
+
+## Android {#android}
+
+There are two terminals for Android, and each has its own box on this page:
+
+| | Termux | Terminal |
+|---|---|---|
+| What it is | an app with its own collection of programs | Android's own app: a complete Debian Linux, in a virtual machine |
+| Runs on | most phones and tablets | phones that support it, such as Google Pixels, with Android 17 or later |
+| Good for | [`chell`](#chell), `git`, `uv`, `kubectl` | all of that, and [Docker](#docker) |
+
+### Termux {#termux}
+
+1. Install Termux from [F-Droid](https://f-droid.org/packages/com.termux/) or [GitHub](https://github.com/termux/termux-app/releases). Its authors advise against the one on Google Play.
+2. Open it and bring it up to date. Do this before you install anything: with old parts left behind, new programs may not start.
+
+   ```shell
+   pkg update
+   pkg upgrade
+   ```
+
+`sudo` is not needed in Termux.
+
+### Android's own Terminal app {#android-terminal}
+
+1. In **Settings**, open **About phone** and tap **Build number** seven times. This turns on the developer options.
+2. Open **System**, then **Developer options**, and turn on **Linux development environment**. If it is not there, your phone does not support it: use Termux.
+3. Open the **Terminal** app. The first time, it downloads Debian, about 600 MB.
+4. Bring it up to date:
+
+   ```shell
+   sudo apt update
+   sudo apt upgrade
+   ```
+
+**To open a web page that runs in it**, such as `http://localhost:4180`, use the browser of the phone. Android asks the first time whether Terminal may open the port: press **Accept**. You can change this later in the app's settings, under **Port control**.
+
+**To keep your work safe**, copy it somewhere else, for example to GitHub. Turning **Linux development environment** off, or clearing the app's data, deletes everything in it.
+
+We have tried the steps on this page on Debian 13, which is what the app runs, but on a computer and not on a phone.
+
+## macOS: Homebrew {#homebrew}
+
+Homebrew installs programs from the terminal. Copy the command from [brew.sh](https://brew.sh), and do what it says at the end.
+
+## Windows {#windows}
+
+Windows can run Ubuntu in a window. Open PowerShell as an administrator and type:
+
+```powershell
+wsl --install
+```
+
+Restart the computer and open **Ubuntu** from the Start menu. Then follow the **Ubuntu / Debian** steps on this page. For Docker, install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) in Windows instead: it also works inside Ubuntu.

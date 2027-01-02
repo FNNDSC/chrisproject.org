@@ -1,0 +1,65 @@
+---
+title: A tour of ARGUS
+description: ARGUS is the web interface of ChRIS. What is on the dashboard, how the screen is arranged and how to use the console.
+---
+
+# A tour of ARGUS
+
+ARGUS is what you see in the browser after you [sign in](../start/get-access.mdx).
+
+## The dashboard
+
+You arrive at the dashboard. Each tile opens a part of _ChRIS_:
+
+![The ARGUS dashboard with tiles for FILES, ANALYSES, PACS, PANES and UNIVERSE](/img/argus/dashboard.png)
+
+| Tile | What it opens |
+|---|---|
+| **FILES** | Your files: uploads, results and what others shared with you |
+| **ANALYSES** | Your analyses, newest first |
+| **PACS** | Searching a hospital image archive, if your server is connected to one |
+| **PANES** | Screen arrangements you saved |
+| **UNIVERSE** | Every analysis drawn as a map, with similar ones close together |
+
+The button at the bottom shows more tiles.
+
+## The working screen
+
+Press **uploads** in the FILES tile. This is the screen you will use most:
+
+![The ARGUS working screen: a menu on the left, a console at the top and a file listing below it](/img/argus/lcars.png)
+
+- **The menu** is on the left. The block with only an outline is where you are. **DASHBOARD** takes you back.
+- **The console** is at the top, where you can type. If you do not see it, press **CONSOLE** in the menu.
+- **The listing** is below it. It shows the folder that the console is in, so the two always agree.
+- **The drawer** is behind the narrow bright bar at the right edge of the listing. Click the bar to find **UPLOAD** and other buttons.
+
+Double-click a folder to enter it, and a file to open it.
+
+## The console
+
+You do not have to learn many commands. These cover most work:
+
+| Type | To |
+|---|---|
+| `ls` | list what is in this folder |
+| `cd ~/uploads` | go to a folder (`~` is your own home folder) |
+| `mkdir scans` | make a folder |
+| `ls /bin` | list the plugins on this server |
+| `help` | see all commands, by topic |
+| `help upload` | read about one command |
+
+## Two looks
+
+ARGUS has two looks. These pages show **LCARS**, the one you see first. The other is **PHAROS**. The menu, the console and the listing are in the same places in both, and the buttons have the same names. PHAROS keeps the buttons folded away behind the filled corners of each pane:
+
+![The ARGUS working screen in the PHAROS look: plain outlined panes, with filled corners that hide their controls](/img/argus/pharos.png)
+
+| To find | In LCARS, click | In PHAROS, click |
+|---|---|---|
+| **UPLOAD** and the other buttons of the listing | the bright bar at its right edge | the filled corner at its bottom right |
+| The header, with the button that changes the look | the thin bar at the very top of the page | the filled corner at the top left of the page |
+
+To change the look, open the header and press **MEDICAL**, the name of the present color scheme. Each press moves to the next one, and PHAROS is two presses away. _ChRIS_ remembers your choice.
+
+Next: [Upload images](./upload.md).

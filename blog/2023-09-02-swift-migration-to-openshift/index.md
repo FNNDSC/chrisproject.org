@@ -4,6 +4,12 @@ authors: jennings
 tags: [OpenShift, backend, NERC]
 ---
 
+:::note[From 2023]
+
+This post is about servers at the New England Research Cloud, which the project no longer uses.
+
+:::
+
 Currently, https://cube.chrisproject.org is being powered by a VM called `fnndsc.childrens.harvard.edu`
 in the Boston Children Hospital network's DMZ. It's been working well for us through
 the years, however its 480GB disk frequently runs out of space. For more

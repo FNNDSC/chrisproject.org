@@ -1,0 +1,64 @@
+---
+title: Images from a PACS
+description: How to search a hospital image archive from ChRIS and bring studies in for analysis.
+---
+
+# Images from a PACS
+
+A PACS is the archive where a hospital keeps its medical images. If your _ChRIS_ is connected to one, you can search it and bring images in without exporting files by hand.
+
+The public _ChRIS_ is not connected to a hospital. At an institution, your account may need permission for this; ask the people who run your _ChRIS_.
+
+<Fig caption="From the archive to a result. ChRIS reads from the archive and does not change what is in it.">
+  <Row>
+    <Card n={1} tone="you" title="Search">By patient, accession number or date</Card>
+    <Arrow />
+    <Card n={2} tone="pacs" title="The PACS answers">Studies and series, no images yet</Card>
+    <Arrow />
+    <Card n={3} tone="you" title="Pull">The series you chose</Card>
+    <Arrow />
+    <Card n={4} tone="chris" title="ChRIS stores them">In its own files</Card>
+    <Arrow />
+    <Card n={5} tone="app" title="Run a plugin">As with any other folder</Card>
+  </Row>
+</Fig>
+
+## Search
+
+Press **ASK A PACS** in the PACS tile, or type in the console:
+
+```shell
+pacs query AccessionNumber:12345678
+```
+
+You can search by `PatientID`, `AccessionNumber`, `StudyDate` and other DICOM fields. Join several with commas:
+
+```shell
+pacs query PatientID:DEMO001,Modality:MR
+```
+
+The answer lists the studies and the series in each:
+
+```
+@PAT1  Demo^Synthetic (ID: DEMO001)
+  @STD1  Synthetic   20260101   MR   acc ACC001
+    @SER1  Noise [MR] 1 files
+```
+
+To show an answer on a projector or in a shared screen, add `--anon`. It hides the patient's details on the screen.
+
+## Bring images in
+
+The answer ends with a line that starts with `pull`. Type that line to bring in what you found. When it has finished, the images are in _ChRIS_, under `/SERVICES/PACS`.
+
+To see what has arrived:
+
+```shell
+pacs status AccessionNumber:12345678
+```
+
+If your server is connected to more than one archive, `pacs list` shows them and `pacs connect` chooses one.
+
+## Practise
+
+You can try this on your own computer with no patient data. [miniChRIS](../run/minichris.md) can start a small practice PACS.

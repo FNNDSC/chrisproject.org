@@ -1,12 +1,10 @@
 import Link from "@docusaurus/Link";
+import ArgusTour from "@site/src/components/ArgusTour";
 import FnndscLogo from "@site/src/components/FnndscLogo";
 import HomepageFeatures from "@site/src/components/HomepageFeatures";
 import VideoJumbotron from "@site/src/components/VideoJumbotron";
 import Layout from "@theme/Layout";
 import clsx from "clsx";
-import Zoom from "react-medium-image-zoom";
-import useAckee from "use-ackee";
-import "react-medium-image-zoom/dist/styles.css";
 import "./fixme.css";
 import styles from "./index.module.css";
 
@@ -14,34 +12,31 @@ function HomepageHeader() {
   return (
     <header className={clsx("hero hero--primary", styles.heroBanner)}>
       <VideoJumbotron className={styles.jumbotron}>
-        <h3 className="hero--title">
-          <em>ChRIS</em> is an open-source platform for computational research
-          and medicine.
-        </h3>
+        <h1 className="hero--title">
+          Analyze medical images from your browser
+        </h1>
         <p className="hero--subtitle">
-          When open source meets passion and curiosity, it unleashes the
-          potential to evolve research, integrate technology and inform better
-          care.
+          <em>ChRIS</em> runs published analysis software for you, and keeps a
+          record of every step. It is free and open source.
         </p>
         <div className={styles.buttons}>
-          <a
-            href="https://app.chrisproject.org/signup"
-            rel="noopener noreferrer"
+          <Link
+            className="button button--secondary button--lg"
+            to="/docs/start/what-is-chris"
           >
-            <button
-              type="button"
-              className="button button--secondary button--lg"
-            >
-              Sign Up
-            </button>
-          </a>
-          <Link to="/docs#getting-started">
-            <button
-              type="button"
-              className="button button--secondary button--outline button--lg fix-on-dark-bg"
-            >
-              Read the docs
-            </button>
+            What is ChRIS?
+          </Link>
+          <Link
+            className="button button--secondary button--outline button--lg fix-on-dark-bg"
+            to="/docs/run/minichris"
+          >
+            Try it on your laptop
+          </Link>
+          <Link
+            className="button button--secondary button--outline button--lg fix-on-dark-bg"
+            href="https://porter.chrisproject.org"
+          >
+            Sign in
           </Link>
         </div>
       </VideoJumbotron>
@@ -57,18 +52,22 @@ function SecondSection() {
           <div className="col col--1">{/*  empty space  */}</div>
           <div className="col col--4">
             <div>
-              <em>ChRIS</em> is democratizing computational medicine by creating
-              a path from development environments to reproducible execution for
-              scientist and clinician users. It empowers research developers to
-              bring their work to production using Linux containers.
+              <h2>No installing</h2>
+              <p>
+                Each program comes packed in a container with everything it
+                needs. You choose it from a list, and <em>ChRIS</em> runs it on
+                a server.
+              </p>
+              <p>
+                Every result stays together with the images it came from, the
+                version of the program and the settings you used. You can show
+                later how it was made.
+              </p>
             </div>
           </div>
           <div className="col col--6">
             <div>
-              <img
-                src="/img/website/illus_containerize.png"
-                alt="Illustration"
-              />
+              <img src="/img/landing/no-installing.svg" alt="" />
             </div>
           </div>
         </div>
@@ -80,32 +79,25 @@ function SecondSection() {
 function ThirdSection() {
   return (
     <div className={`${styles.paddedSection} ${styles.blueBackground}`}>
-      <div className="container">
-        <div className="row">
-          <div className="col col--1">{/*  empty space  */}</div>
-          <div className="col col--4">
-            <div>
-              <h2>
-                <em>ChRIS</em> is for everyone
-              </h2>
-              <p>
-                From citizen scientists to Harvard professors, <em>ChRIS</em>{" "}
-                empowers anyone to use cloud computing and leverage research
-                best practices such as reproducibility and data provenance.
-              </p>
-            </div>
-          </div>
-          <div className="col col--6">
-            <Zoom classDialog="dark-zoom">
-              {/* TODO get a light theme screenshot too */}
-              <img
-                src="/img/website/screenshot_chris_ui.png"
-                alt="Screenshot of ChRIS_ui"
-              />
-            </Zoom>
-          </div>
-        </div>
-      </div>
+      <ArgusTour>
+        <h2>One screen for the whole job</h2>
+        <p>
+          Upload a scan, run a program, look at the result and share it, all in
+          one web page called ARGUS.
+        </p>
+        <p>
+          <Link className={styles.lightLink} to="/docs/use/argus">
+            Take the tour
+          </Link>
+          {" or "}
+          <Link
+            className={styles.lightLink}
+            to="/docs/tutorials/dicom-to-nifti"
+          >
+            follow a first tutorial
+          </Link>
+        </p>
+      </ArgusTour>
     </div>
   );
 }
@@ -116,11 +108,13 @@ function FourthSection() {
       <div className="container">
         <div className="row">
           <div className="col col--12">
-            We are a community of academic and industry partnerships between the
-            Boston Children's Hospital, Red Hat, Boston University, and the MOC
-            Alliance. Our community's development approach motivates us to
-            prioritize interoperability of software components as well as
-            research and education.
+            <em>ChRIS</em> is made by the Fetal-Neonatal Neuroimaging and
+            Developmental Science Center at Boston Children's Hospital, with Red
+            Hat and Boston University. It is part of{" "}
+            <Link className={styles.lightLink} to="/docs/about/who-uses-chris">
+              HARBOR
+            </Link>
+            , a project funded by ARPA-H.
           </div>
         </div>
         <div className="row">
@@ -142,9 +136,6 @@ function FourthSection() {
               <a href="https://www.bu.edu/rhcollab/" rel="noopener noreferrer">
                 <img src="/img/3rdparty/bu-logo.png" alt="BU logo" />
               </a>
-              <a href="https://massopen.cloud/" rel="noopener noreferrer">
-                <img src="/img/3rdparty/moc_white.png" alt="MOC logo" />
-              </a>
             </div>
           </div>
         </div>
@@ -154,24 +145,11 @@ function FourthSection() {
 }
 
 export default function Home(): JSX.Element {
-  useAckee(
-    "/",
-    {
-      server: "https://ackee.chrisproject.org",
-      domainId: "c4f71e33-cb14-452c-9203-020e102feec0",
-    },
-    {
-      detailed: false,
-      ignoreLocalhost: true,
-      ignoreOwnVisits: true,
-    },
-  );
-
   return (
     <div id="app">
       <Layout
-        title={"Website"}
-        description="Webpage and documentation of the ChRIS project"
+        title="Medical image analysis from your browser"
+        description="ChRIS is free, open-source software that runs medical image analysis programs from your browser and keeps a record of every step."
       >
         <HomepageHeader />
         <main>
