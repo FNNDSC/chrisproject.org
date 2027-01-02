@@ -4,10 +4,11 @@
  */
 
 .heroBanner {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   position: relative;
   overflow: hidden;
   color: white;
+  background-color: black;
 }
 
 h1,
@@ -32,7 +33,7 @@ h6 {
 }
 
 .jumbotron {
-  margin: 3rem 0;
+  width: 100%;
 }
 
 .blueBackground {
