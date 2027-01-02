@@ -1,0 +1,50 @@
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.people > .person {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+}
+
+.face {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  color: white;
+  background-color: #275584;
+  font-size: 1.75rem;
+}
+
+.name {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.role {
+  margin-bottom: 0.5rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9rem;
+}
+
+.about {
+  font-size: 0.95rem;
+}
+
+.about > p:last-child {
+  margin-bottom: 0;
+}
