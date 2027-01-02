@@ -136,7 +136,16 @@ A platform is only as good as what runs on it. Much of what runs on _ChRIS_ was 
 
 Sandip came to the project from a cloud computing class and joined the team in early 2020. The first plugins followed within weeks: programs that learn to find the parts of the brain in a scan. Many more came after, and a good number of them do the work that nobody notices until it is missing, such as unpacking scans, converting them and taking patients' names out of them.
 
-Arushi Vyas joined in the spring of 2020. FreeSurfer can label each part of a brain, but it saves the result in a format of its own, which you cannot open like an ordinary picture. In July Arushi began [mgz2imgslices](https://github.com/FNNDSC/mgz2imgslices), which takes such a file apart and gives you a folder of ordinary pictures for each part of the brain. Another plugin, [pl-medcon](https://github.com/FNNDSC/pl-medcon), goes the other way: it takes a file from the research world and turns it into the kind a hospital's own systems can read. Arushi also wrote down, step by step, how to get from one end to the other.
+Arushi Vyas joined in May 2020, and in the next ten months worked on twelve plugins. Nine of them were Arushi's from the first line.
+
+Most of them solve the same problem: a picture made by one program cannot be opened by the next.
+
+- **Out of FreeSurfer.** FreeSurfer labels each part of a brain, but saves the result in a format of its own. [pl-mgz2imageslices](https://github.com/FNNDSC/pl-mgz2imageslices) takes such a file apart and gives you a folder of ordinary pictures for each part of the brain. [pl-pfdorun_mriconvert](https://github.com/FNNDSC/pl-pfdorun_mriconvert) runs FreeSurfer's own converter.
+- **Back to the hospital.** [pl-medcon](https://github.com/FNNDSC/pl-medcon) takes a NIfTI file, the kind that researchers use, and makes it into DICOM, the kind that a hospital's systems read.
+- **Into pictures you can look at.** Jorge had begun [pl-med2img](https://github.com/FNNDSC/pl-med2img) in 2017, to turn scans into ordinary pictures. Arushi took it over, and is named as its author today.
+- **Many at once.** [pl-pfdo_med2img](https://github.com/FNNDSC/pl-pfdo_med2img), [pl-pfdo_mgz2img](https://github.com/FNNDSC/pl-pfdo_mgz2img) and [pl-pfdorun_imgmagick](https://github.com/FNNDSC/pl-pfdorun_imgmagick) walk through a whole tree of folders and do the work on every file they find.
+
+The very first was the plainest. [pl-dsdircopy](https://github.com/FNNDSC/pl-dsdircopy) copies folders from one place to another, and nothing else. It is still at work: when you close a *berth* in [chell](../use/chell/commands.md), a folder where you work on files outside _ChRIS_, this is the plugin that brings your results back in. Arushi also wrote down, step by step, how to go from a FreeSurfer result to pictures.
 
 In 2022 Sandip and Rudolph began a plugin that finds landmarks on X-rays of children's legs, so that the length of each leg can be measured. A second plugin draws the result on the picture, where a radiologist can check it. Joined together, they ran inside Boston Children's Hospital, first quietly in the background and then in live clinical use. In 2025 the [study was published](./who-uses-chris.md), with Andy Tsai as its first author.
 
