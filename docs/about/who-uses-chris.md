@@ -11,7 +11,9 @@ _ChRIS_ began at the [Fetal-Neonatal Neuroimaging and Developmental Science Cent
 
 Some children have one leg longer than the other. To decide on treatment, a radiologist measures both legs on an X-ray.
 
-A team at Boston Children's Hospital trained a program to make these measurements and ran it on _ChRIS_, connected to the hospital's image archive. They tested it in two stages on 198 X-rays of children. First it ran in the background, where its results did not reach anyone's care. Then it ran in live clinical use.
+It is simple work, but it takes time. Andy Tsai, a radiologist at Boston Children's Hospital, wanted a better way, and [trained a program](https://doi.org/10.1007/s00247-021-05004-z) to find the right points on the X-ray. Andy then worked with the _ChRIS_ team to bring automatic measurement into the clinic: a doctor with a problem, and engineers with a way to put the answer in front of other doctors.
+
+The program ran on _ChRIS_, connected to the hospital's image archive. The team tested it in two stages on 198 X-rays of children. First it ran in the background, where its results did not reach anyone's care. Then it ran in live clinical use.
 
 On average, a result was ready in about 42 seconds.
 

@@ -147,9 +147,15 @@ Most of them solve the same problem: a picture made by one program cannot be ope
 
 The very first was the plainest. [pl-dsdircopy](https://github.com/FNNDSC/pl-dsdircopy) copies folders from one place to another, and nothing else. It is still at work: when you close a *berth* in [chell](../use/chell/commands.md), a folder where you work on files outside _ChRIS_, this is the plugin that brings your results back in. Arushi also wrote down, step by step, how to go from a FreeSurfer result to pictures.
 
-In 2022 Sandip and Rudolph began a plugin that finds landmarks on X-rays of children's legs, so that the length of each leg can be measured. A second plugin draws the result on the picture, where a radiologist can check it. Joined together, they ran inside Boston Children's Hospital, first quietly in the background and then in live clinical use. In 2025 the [study was published](./who-uses-chris.md), with Andy Tsai as its first author.
+Then a doctor came with an itch to scratch.
 
-It was the result the whole story had been leading to. A good program had reached the people who needed it.
+Andy Tsai is a radiologist at Boston Children's Hospital. Some children have one leg longer than the other, and somebody has to measure both legs on an X-ray, again and again as the child grows. Andy called it ["a cognitively simple but time-consuming task"](https://doi.org/10.1007/s00247-021-05004-z), and did something about it. With hundreds of X-rays, marked by hand, Andy trained a program to find the points to measure between. The paper came out in 2021 with one author.
+
+Many good programs stop there, with a paper. This one had somewhere to go. In 2022 Sandip and Rudolph began to build leg measurement into _ChRIS_. One plugin finds the landmarks. Another draws the result on the picture, where a radiologist can check it. Joined together, they ran inside Boston Children's Hospital, first quietly in the background and then in live clinical use. In 2025 the [study was published](./who-uses-chris.md), with Andy as its first author and Sandip and Rudolph among the others.
+
+Neither side could have done it alone. Andy knew which question was worth answering, and what a right answer looks like. Sandip and Rudolph knew how to get a program from a researcher's computer to a radiologist's screen, and keep it running there. This is what _ChRIS_ is for: the clinic brings the problem, research brings the tools, and there is a place for them to meet.
+
+It was the result the whole story had been leading to. A good program had reached the people who needed it, and one of those people had started it.
 
 ## A kitchen, and a new front door
 
